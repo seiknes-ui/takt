@@ -21,6 +21,12 @@ const SEKSJONER = [
         login: TAKT_KODE,
         lenker: [{ tekst: 'Elevsiden', url: 'adr.html' }, { tekst: 'Åpne', url: 'adr.html#laerer', hoved: true }],
       },
+      {
+        merke: 'ØKT', tittel: 'ADR-økt', for: 'Lysbilder og live-quiz på storskjerm',
+        tekst: 'Én økt per stasjon i ADR-kurset: lysbilder fra fagstoffet, spørsmål som elevene svarer på med mobilen, labber og poengtavle. Til slutt ser du hvilke spørsmål klassen bommet på.',
+        login: TAKT_KODE, merk: ['Storskjerm'],
+        lenker: [{ tekst: 'Elevsiden', url: 'okt.html#elev' }, { tekst: 'Åpne', url: 'okt.html', hoved: true }],
+      },
     ],
   },
   {
