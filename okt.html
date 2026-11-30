@@ -1,0 +1,695 @@
+<title>ADR-økt</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Public+Sans:wght@400;600;700&display=swap">
+<style>
+/* ADR-økt: lysbilder, live-quiz og labber i undervisningen. Læreren viser på storskjerm, elevene svarer på mobilen.
+   Fagstoffet og spørsmålene hentes fra ADR-kurset (simmulator/adr-kurs/kursdata.json). Samme verkstedstil som Taktlinja. */
+:root {
+  --bg: #E8EBE7; --surface: #F7F8F5; --ink: #1B201E; --muted: #5A6560; --line: #C6CDC8;
+  --accent: #F2B300; --on-accent: #1B201E; --bad: #D0392A; --good: #2E8540; --accent-soft: rgba(242,179,0,.18);
+  --sig: rgba(242,179,0,.35); --sig2: rgba(208,57,42,.28);
+  --a: #C8372D; --b: #1F5FA8; --c: #B88A00; --d: #2E7D3E; --on-opt: #FFFFFF;
+  --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --body: "Public Sans", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131715; --surface: #1C2120; --ink: #E6EBE7; --muted: #99A49E; --line: #343C38;
+    --accent: #F5BF1F; --on-accent: #131715; --bad: #F05A47; --good: #4CB861; --accent-soft: rgba(245,191,31,.14);
+    --sig: rgba(245,191,31,.30); --sig2: rgba(240,90,71,.32);
+    --a: #D2463B; --b: #2F6FBA; --c: #B38A12; --d: #348A46;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131715; --surface: #1C2120; --ink: #E6EBE7; --muted: #99A49E; --line: #343C38;
+  --accent: #F5BF1F; --on-accent: #131715; --bad: #F05A47; --good: #4CB861; --accent-soft: rgba(245,191,31,.14);
+  --sig: rgba(245,191,31,.30); --sig2: rgba(240,90,71,.32);
+  --a: #D2463B; --b: #2F6FBA; --c: #B38A12; --d: #348A46;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding: 20px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px)); }
+body.scene { padding: 0; overflow: hidden; }
+.wrap { max-width: 1180px; margin: 0 auto; }
+body.scene .wrap { max-width: none; }
+h1 { font-family: var(--display); font-weight: 800; font-size: 44px; letter-spacing: .01em; text-transform: uppercase; margin: 0; line-height: 1; }
+h1 span { color: var(--accent); }
+h2 { font-family: var(--display); font-weight: 600; font-size: 20px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 12px;
+  display: flex; align-items: center; gap: 12px; }
+h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 20px; margin-bottom: 8px; }
+.lead { color: var(--muted); max-width: 70ch; margin: 8px 0 18px; }
+.who { color: var(--muted); font-size: 14px; display: flex; align-items: center; gap: 10px; }
+section { margin-top: 28px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px; }
+.narrow { max-width: 460px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+input, button, select { font: inherit; }
+input, select { padding: 9px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--ink); min-width: 0; }
+input { flex: 1; }
+button { cursor: pointer; padding: 8px 14px; border-radius: 4px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 600; }
+button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.msg { color: var(--bad); margin: 8px 0 0; }
+.muted { color: var(--muted); }
+label.f { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+[hidden] { display: none !important; }
+mark.sig { background: var(--sig); color: inherit; border-radius: 2px; padding: 0 2px; }
+mark.sig2 { background: var(--sig2); }
+.tag { display: inline-block; font-size: 12px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); white-space: nowrap; }
+.tag.ute { border-color: var(--accent); color: var(--ink); background: var(--accent-soft); white-space: normal; }
+
+/* Valg av stasjon */
+.days { display: grid; gap: 22px; }
+.stgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.st { text-align: left; display: grid; gap: 6px; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; font-weight: 400; }
+.st:hover, .st.on { border-color: var(--accent); }
+.st.on { box-shadow: inset 0 0 0 1px var(--accent); }
+.st b { font-family: var(--display); font-weight: 800; font-size: 22px; line-height: 1.05; text-transform: uppercase; }
+.st b span { color: var(--accent); }
+.st small { color: var(--muted); font-size: 13px; }
+.settings { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; margin-top: 18px; }
+
+/* Scenen (storskjermen) */
+.scene-wrap { height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; }
+.bar { display: flex; align-items: center; gap: 16px; padding: 10px 20px; border-bottom: 1px solid var(--line); background: var(--surface); flex-wrap: wrap; }
+.bar .t { font-family: var(--display); font-weight: 800; font-size: 22px; text-transform: uppercase; margin-right: auto; }
+.bar .t span { color: var(--accent); }
+.join { display: flex; align-items: center; gap: 12px; font-size: 15px; }
+.join .code { font-family: var(--display); font-weight: 800; font-size: 34px; letter-spacing: .08em; line-height: 1; }
+.qrmini { background: #fff; padding: 4px; border-radius: 4px; line-height: 0; border: 0; cursor: zoom-in; }
+.qrmini img, .qrmini canvas { width: 56px; height: 56px; }
+.count { font-weight: 700; }
+.stage { overflow: auto; padding: clamp(16px, 3vw, 48px); display: grid; align-content: center; }
+.foot { display: flex; align-items: center; gap: 10px; padding: 8px 20px; border-top: 1px solid var(--line); background: var(--surface); flex-wrap: wrap; }
+.foot .prog { flex: 1; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; min-width: 80px; }
+.foot .prog i { display: block; height: 100%; background: var(--accent); }
+.foot .pos { color: var(--muted); font-size: 13px; min-width: 6ch; text-align: right; }
+
+.slide { max-width: 1200px; margin: 0 auto; width: 100%; }
+.kicker { font-size: clamp(14px, 1.4vw, 20px); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-weight: 700; margin: 0 0 10px; }
+.slide h3 { font-family: var(--display); font-weight: 800; font-size: clamp(34px, 4.6vw, 72px); line-height: 1; text-transform: uppercase; margin: 0 0 24px; }
+.slide ul { margin: 0; padding-left: 1.1em; display: grid; gap: .55em; font-size: clamp(18px, 2vw, 30px); line-height: 1.35; }
+.slide ul.dense { font-size: clamp(15px, 1.5vw, 23px); gap: .4em; }
+.slide .pg { color: var(--muted); font-size: .8em; white-space: nowrap; }
+.slide .img { margin: 0 0 22px; }
+.title-slide h3 { font-size: clamp(48px, 7vw, 120px); }
+.title-slide .desc { font-size: clamp(18px, 2vw, 30px); max-width: 48ch; }
+.bigjoin { display: flex; gap: 28px; align-items: center; margin-top: 30px; flex-wrap: wrap; }
+.bigjoin .qr { background: #fff; padding: 10px; border-radius: 6px; line-height: 0; }
+.bigjoin .code { font-family: var(--display); font-weight: 800; font-size: clamp(60px, 9vw, 140px); line-height: .9; letter-spacing: .06em; }
+.bigjoin .url { color: var(--muted); font-size: clamp(14px, 1.4vw, 20px); word-break: break-all; }
+.names { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.names span { padding: 4px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-weight: 600; }
+
+.q-text { font-size: clamp(24px, 3.2vw, 50px); font-weight: 700; line-height: 1.2; margin: 0 0 26px; }
+.q-meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.timer { margin-left: auto; font-family: var(--display); font-weight: 800; font-size: clamp(40px, 5vw, 80px); line-height: 1; min-width: 2ch; text-align: right; }
+.timer.low { color: var(--bad); }
+.opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.opt { display: flex; gap: 14px; align-items: center; text-align: left; padding: clamp(12px, 1.6vw, 24px); border-radius: 6px; border: 0;
+  color: var(--on-opt); font-size: clamp(17px, 1.9vw, 30px); font-weight: 600; line-height: 1.25; min-height: 4.2em; position: relative; overflow: hidden; }
+.opt .k { flex: none; font-family: var(--display); font-weight: 800; font-size: 1.4em; width: 1.6em; height: 1.6em; display: grid; place-items: center; border-radius: 4px; background: rgba(0,0,0,.22); }
+.opt .x { position: relative; flex: 1; }
+.o0 { background: var(--a); } .o1 { background: var(--b); } .o2 { background: var(--c); } .o3 { background: var(--d); }
+.opts.reveal .opt { opacity: .35; }
+.opts.reveal .opt.right { opacity: 1; box-shadow: 0 0 0 4px var(--ink); }
+.opt .bar-fill { position: absolute; inset: auto 0 0 0; height: 8px; background: rgba(255,255,255,.75); transform-origin: left; }
+.opt .n { flex: none; font-family: var(--display); font-weight: 800; font-size: 1.2em; position: relative; }
+.after { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 340px); gap: 24px; margin-top: 24px; align-items: start; }
+.expl { font-size: clamp(16px, 1.6vw, 24px); line-height: 1.4; }
+.expl p { margin: 0 0 10px; }
+.src { color: var(--muted); font-size: clamp(14px, 1.2vw, 18px); }
+.top5 { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; }
+.top5 h4, .board h4 { margin: 0 0 8px; font-family: var(--display); font-size: 20px; text-transform: uppercase; letter-spacing: .04em; }
+.top5 ol, .board ol { margin: 0; padding-left: 1.4em; display: grid; gap: 4px; }
+.top5 li { display: flex; justify-content: space-between; gap: 10px; }
+.board ol { font-size: clamp(20px, 2.4vw, 36px); gap: 8px; max-width: 760px; }
+.board li { display: flex; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.board li:first-child { color: var(--accent); font-weight: 800; }
+.lab .qr { background: #fff; padding: 10px; border-radius: 6px; line-height: 0; display: inline-block; }
+.labgrid { display: flex; gap: 32px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+.labgrid p { font-size: clamp(18px, 2vw, 28px); max-width: 40ch; margin: 0 0 16px; }
+.sum { display: grid; gap: 10px; }
+.sum .it { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 14px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; }
+.sum .pct { font-family: var(--display); font-weight: 800; font-size: 30px; text-align: right; }
+.sum .pct.low { color: var(--bad); }
+.sum .q { font-weight: 600; }
+.sum .q small { display: block; font-weight: 400; color: var(--muted); }
+
+/* Eleven på mobilen */
+.elev { max-width: 560px; margin: 0 auto; }
+.elev .status { text-align: center; padding: 40px 10px; }
+.elev .status b { display: block; font-family: var(--display); font-size: 34px; text-transform: uppercase; line-height: 1.05; margin-bottom: 8px; }
+.elev .me { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.elev .me b { font-family: var(--display); font-size: 24px; }
+.elev .q-text { font-size: 19px; margin-bottom: 14px; }
+.elev .opts { grid-template-columns: 1fr; gap: 10px; }
+.elev .opt { font-size: 16px; min-height: 3.4em; width: 100%; }
+.elev .opt.chosen { box-shadow: 0 0 0 4px var(--ink); }
+.elev .opts.sent .opt:not(.chosen) { opacity: .35; }
+.res { text-align: center; padding: 24px 10px; border-radius: 6px; color: #fff; }
+.res.ok { background: var(--good); } .res.no { background: var(--bad); } .res.none { background: var(--muted); }
+.res b { display: block; font-family: var(--display); font-size: 40px; text-transform: uppercase; line-height: 1; }
+.elev .expl { font-size: 15px; margin-top: 14px; }
+a.btnlink { display: block; text-align: center; padding: 14px; border-radius: 6px; background: var(--accent); color: var(--on-accent); font-weight: 700; text-decoration: none; font-size: 18px; }
+
+dialog { border: 0; border-radius: 8px; padding: 20px; background: #fff; }
+dialog::backdrop { background: rgba(0,0,0,.6); }
+@media (max-width: 760px) {
+  .opts { grid-template-columns: 1fr; }
+  .after { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="wrap">
+  <div id="laerer" hidden>
+    <header>
+      <h1>ADR-<span>økt</span></h1>
+      <div class="who" id="who" hidden><span id="navn"></span><button id="loggut">Logg ut</button></div>
+    </header>
+    <p class="lead">Lysbilder fra fagstoffet, live-quiz der elevene svarer på mobilen, og labber fra ADR-kurset. Velg stasjonen du skal undervise i. Elevene går til <b id="elevUrl"></b> og skriver inn koden.</p>
+
+    <section class="panel narrow" id="login" hidden>
+      <h2>Logg inn</h2>
+      <p class="lead" style="margin-top:0">Bruk samme lærerkode som i Taktlinja.</p>
+      <form class="row" id="loginForm">
+        <input id="kode" type="password" autocomplete="current-password" placeholder="Lærerkode" aria-label="Lærerkode" required>
+        <button class="primary" type="submit">Logg inn</button>
+      </form>
+      <p class="msg" id="loginMsg" hidden></p>
+    </section>
+
+    <div id="velg" hidden></div>
+  </div>
+
+  <div id="scene" hidden></div>
+  <div id="elev" class="elev" hidden></div>
+</div>
+
+<dialog id="qrDlg"><div id="qrBig"></div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+// ---------- Felles ----------
+const AUTH_KEY = 'taktlinja-laerer';
+const OKT_KEY = 'adr-okt';
+// Kursdata lages av simmulator/adr-kurs/verktoy/kursdata.mjs og leses fra GitHub Pages, så endringer i kurset
+// kommer med uten ny utrulling her. Lokalt brukes dist/kursdata.json først, hvis du har kopiert den dit.
+const KURS = 'https://seiknes-ui.github.io/simmulator/adr-kurs/';
+const LOKAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const LETTERS = 'ABCD';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const elevUrl = kode => location.origin + location.pathname + '#elev' + (kode ? '=' + kode : '');
+const lagret = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+
+// Signalordene markeres som i ADR-kurset, sterkere når to står i samme setning
+const SIGNAL = /(?<!\p{L})(må|skal|alltid|aldri|påbudt|forbudt)(?!\p{L})/giu;
+function sig(html) {
+  return String(html).split(/(?<=[.?!])\s+/).map(setn => {
+    const n = (setn.replace(/<[^>]*>/g, '').match(SIGNAL) || []).length;
+    if (!n) return setn;
+    return setn.split(/(<[^>]*>)/).map(part => part.startsWith('<') ? part : part.replace(SIGNAL, m => `<mark class="sig${n > 1 ? ' sig2' : ''}">${m}</mark>`)).join('');
+  }).join(' ');
+}
+
+function drawQR(el, text, size) {
+  el.innerHTML = '';
+  if (window.QRCode) try { new QRCode(el, { text, width: size, height: size, colorDark: '#111311', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); } catch (e) {}
+}
+
+// ---------- Live-rom over /api/rom (samme som Tavle i Taktlinja) ----------
+// Hver enhet sender sin status når den endres (og minst hvert 5. sekund) og leser de andres omtrent hvert sekund.
+function rom(kode, { token, onPeers, onFeil }) {
+  const me = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => (b % 36).toString(36)).join('');
+  let pres = {}, sendt = '', sistSendt = 0, sistKall = 0, opptatt = false, stopp = false, feil = 0;
+  async function tick() {
+    if (stopp || opptatt) return;
+    opptatt = true; sistKall = Date.now();
+    const j = JSON.stringify(pres), send = j !== sendt || Date.now() - sistSendt > 5000;
+    try {
+      const headers = { 'content-type': 'application/json' };
+      if (token) headers['x-laerer-token'] = token;
+      const r = await fetch('/api/rom/' + kode, { method: 'POST', headers, body: JSON.stringify({ peer: me, presence: send ? pres : null }) });
+      if (r.status === 409 || r.status === 401 || r.status === 429) { stopp = true; onFeil(r.status); return; }
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json();
+      if (send) { sendt = j; sistSendt = Date.now(); }
+      feil = 0;
+      onPeers((d.peers || []).filter(p => p && p.peer !== me && p.presence && typeof p.presence === 'object'), true);
+    } catch (e) {
+      if (++feil >= 3) onPeers(null, false);
+    } finally { opptatt = false; }
+  }
+  const timer = setInterval(() => { if (Date.now() - sistKall >= 950) tick(); }, 250);
+  tick();
+  return {
+    me,
+    sett(p) { pres = p; if (JSON.stringify(pres).length > 4000) throw new Error('For stor status'); setTimeout(tick, Math.max(0, 300 - (Date.now() - sistKall))); },
+    forlat() {
+      stopp = true; clearInterval(timer);
+      fetch('/api/rom/' + kode, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ peer: me, leave: true }), keepalive: true }).catch(() => {});
+    }
+  };
+}
+
+let KD = null;
+async function hentKurs() {
+  if (KD) return KD;
+  for (const url of (LOKAL ? ['kursdata.json'] : []).concat(KURS + 'kursdata.json')) {
+    try { const r = await fetch(url, { cache: 'no-cache' }); if (r.ok) { KD = await r.json(); break; } } catch (e) {}
+  }
+  if (!KD) throw new Error('Fant ikke kursdata');
+  KD.ST = Object.fromEntries(KD.stasjoner.map(s => [s.id, s]));
+  return KD;
+}
+
+// ---------- Læreren: innlogging ----------
+function lesAuth() { const a = lagret(AUTH_KEY); return a && a.token && a.exp > Date.now() ? a : null; }
+let auth = lesAuth();
+
+function visLogin(msg) {
+  auth = null; lagret(AUTH_KEY, null);
+  $('velg').hidden = true; $('who').hidden = true; $('login').hidden = false;
+  $('loginMsg').hidden = !msg; $('loginMsg').textContent = msg || '';
+  $('kode').focus();
+}
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    const r = await fetch('/api/laerer/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kode: $('kode').value.trim() }) });
+    if (!r.ok) return visLogin(r.status === 401 ? 'Feil lærerkode.' : r.status === 429 ? 'For mange forsøk. Vent litt og prøv igjen.' : 'Kunne ikke logge inn.');
+    const d = await r.json();
+    auth = { token: d.token, navn: d.navn, exp: d.exp }; lagret(AUTH_KEY, auth);
+    $('kode').value = '';
+    visVelg();
+  } catch (err) { visLogin('Kunne ikke logge inn. Sjekk nettforbindelsen.'); }
+});
+$('loggut').onclick = () => visLogin('');
+
+// ---------- Læreren: velg stasjon og innstillinger ----------
+let valgt = null;
+async function visVelg() {
+  $('login').hidden = true; $('who').hidden = false; $('navn').textContent = 'Innlogget: ' + auth.navn;
+  $('elevUrl').textContent = elevUrl().replace(/^https?:\/\//, '');
+  const v = $('velg'); v.hidden = false;
+  v.innerHTML = '<p class="muted">Henter kurset …</p>';
+  try { await hentKurs(); } catch (e) { v.innerHTML = '<p class="msg">Kunne ikke hente ADR-kurset. Sjekk nettforbindelsen og last siden på nytt.</p>'; return; }
+  const gammel = lagret(OKT_KEY);
+  const dager = [...new Set(KD.stasjoner.map(s => s.dag))];
+  const ant = st => KD.sporsmal.filter(q => q.st === st).length, fk = st => KD.fagstoff.filter(f => f.st === st).length;
+  v.innerHTML = `
+    ${gammel && gammel.exp > Date.now() ? `<section class="panel"><h2>Pågående økt</h2><div class="row"><span>${esc(KD.ST[gammel.st] ? KD.ST[gammel.st].tittel : '')} · kode ${esc(gammel.kode)} · ${Object.keys(gammel.poeng || {}).length} elever</span><button class="primary" id="fortsett">Fortsett økta</button><button id="forkast">Avslutt den</button></div></section>` : ''}
+    <section><h2>Velg stasjon</h2><div class="days">${dager.map(d => `<div><p class="muted" style="margin:0 0 8px;font-weight:700">Dag ${d}</p><div class="stgrid">${KD.stasjoner.filter(s => s.dag === d).map(s => `
+      <button class="st" data-st="${s.id}"><b><span>${s.n}.</span> ${esc(s.tittel)}</b><span>${esc(s.beskrivelse)}</span><small>${fk(s.id)} lysbilder · ${ant(s.id)} spørsmål · ${s.labs.length} labber</small></button>`).join('')}</div></div>`).join('')}</div></section>
+    <section class="panel" id="oppsett" hidden>
+      <h2 id="oppTittel">Innstillinger</h2>
+      <div class="settings">
+        <label class="f">Spørsmål i økta<select id="antQ"><option>6</option><option selected>10</option><option>15</option><option>20</option></select></label>
+        <label class="f">Sekunder per spørsmål<select id="sek"><option>15</option><option selected>25</option><option>40</option><option>60</option></select></label>
+        <label class="f">Oppslag i Tabell A<select id="opp"><option value="1" selected>Ta med (dobbel tid)</option><option value="0">Ikke ta med</option></select></label>
+        <label class="f">Målgruppe<select id="aud"><option value="">Sjåfører og bedrifter</option><option value="s">Bare sjåførspørsmål</option></select></label>
+        <button class="primary" id="start">Start økta</button>
+      </div>
+      <p class="muted" style="margin:12px 0 0">Spørsmålene blandes inn mellom lysbildene, og resten kommer i en sluttrunde. Labbene til stasjonen kommer etter lysbildene.</p>
+    </section>`;
+  v.querySelectorAll('[data-st]').forEach(b => b.onclick = () => {
+    valgt = b.dataset.st;
+    v.querySelectorAll('[data-st]').forEach(x => x.classList.toggle('on', x === b));
+    $('oppsett').hidden = false; $('oppTittel').textContent = 'Innstillinger: ' + KD.ST[valgt].tittel;
+    $('oppsett').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  if ($('start')) $('start').onclick = () => startOkt(valgt, { antQ: +$('antQ').value, sek: +$('sek').value, opp: $('opp').value === '1', aud: $('aud').value });
+  if ($('fortsett')) $('fortsett').onclick = () => startScene(gammel);
+  if ($('forkast')) $('forkast').onclick = () => { lagret(OKT_KEY, null); visVelg(); };
+}
+
+// Lysbildene, spørsmålene og labbene i rekkefølge. Rundt 60 % av spørsmålene fordeles mellom lysbildene, resten i sluttrunden.
+function lagAgenda(st, o) {
+  const fakta = KD.fagstoff.filter(f => f.st === st);
+  let pool = KD.sporsmal.filter(q => q.st === st && (o.aud !== 's' || !q.malgruppe || q.malgruppe === 'sb'));
+  const opp = o.opp ? shuffle(pool.filter(q => q.oppslag)).slice(0, Math.min(2, Math.ceil(o.antQ / 6))) : [];
+  const vanlige = shuffle(pool.filter(q => !q.oppslag)).slice(0, o.antQ - opp.length);
+  const qs = vanlige.concat(opp).map(q => q.id);
+  const mellom = Math.min(qs.length, Math.round(qs.length * 0.6), fakta.length);
+  const a = [{ t: 'tittel' }];
+  let qi = 0;
+  fakta.forEach((f, j) => {
+    a.push({ t: 'fakta', k: fKey(f) });
+    const n = Math.floor((j + 1) * mellom / fakta.length) - Math.floor(j * mellom / fakta.length);
+    for (let k = 0; k < n; k++) a.push({ t: 'quiz', id: qs[qi++] });
+  });
+  KD.ST[st].labs.forEach(id => a.push({ t: 'lab', id }));
+  if (qi < qs.length) { a.push({ t: 'runde' }); while (qi < qs.length) a.push({ t: 'quiz', id: qs[qi++] }); }
+  a.push({ t: 'tavle' }, { t: 'slutt' });
+  return a;
+}
+
+function startOkt(st, o) {
+  const kode = String(1000 + Math.floor(Math.random() * 9000));
+  startScene({ st, o, kode, agenda: lagAgenda(st, o), pos: 0, poeng: {}, navn: {}, res: {}, exp: Date.now() + 8 * 3600e3 });
+}
+
+// ---------- Læreren: scenen ----------
+// S er hele økta og lagres, så læreren kan laste siden på nytt uten å miste poengene.
+let S = null, R = null, elever = [], tikk = null, qLive = null;
+// Fagkortene og spørsmålene slås opp på tittel og ID, så en lagret økt tåler at kurset er endret siden
+const fKey = f => f.st + '|' + f.tittel;
+let QI = null, FI = null;
+const lagre = () => lagret(OKT_KEY, S);
+const item = () => S.agenda[S.pos];
+
+function startScene(s) {
+  QI = QI || Object.fromEntries(KD.sporsmal.map(q => [q.id, q]));
+  FI = FI || Object.fromEntries(KD.fagstoff.map(f => [fKey(f), f]));
+  S = s;
+  const pos = S.agenda[S.pos];
+  S.agenda = S.agenda.filter(x => x.t === 'quiz' ? QI[x.id] : x.t === 'fakta' ? FI[x.k] : x.t === 'lab' ? KD.labs[x.id] : true);
+  S.pos = Math.max(0, S.agenda.indexOf(pos));
+  document.body.classList.add('scene');
+  $('laerer').hidden = true; $('scene').hidden = false;
+  if (R) R.forlat();
+  R = rom(S.kode, { token: auth.token, onPeers: tarImot, onFeil: romFeil });
+  lagre(); tegn();
+}
+function romFeil(status) {
+  if (status === 409) { S.kode = String(1000 + Math.floor(Math.random() * 9000)); lagre(); R = rom(S.kode, { token: auth.token, onPeers: tarImot, onFeil: romFeil }); tegn(); }
+  else if (status === 401) { lagret(OKT_KEY, S); avsluttScene(); visLogin('Innloggingen har gått ut. Logg inn på nytt, så kan du fortsette økta.'); }
+  else alert('Økta er full (høyst 40 deltakere).');
+}
+function avsluttScene() {
+  if (R) R.forlat(); R = null; clearInterval(tikk);
+  document.body.classList.remove('scene'); $('scene').hidden = true; $('laerer').hidden = false;
+}
+
+let tilkoblet = true;
+function tarImot(peers, ok) {
+  tilkoblet = ok;
+  if (peers) elever = peers.filter(p => p.presence.role === 'elev' && typeof p.presence.navn === 'string').map(p => ({ id: p.peer, navn: p.presence.navn.slice(0, 20), svar: p.presence.svar }));
+  for (const e of elever) if (!S.navn[e.id]) S.navn[e.id] = e.navn;
+  if (qLive && qLive.fase === 'aapen') {
+    for (const e of elever) {
+      const s = e.svar;
+      if (s && s.rid === qLive.rid && !(e.id in qLive.svar) && Number.isInteger(s.i) && s.i >= 0 && s.i < qLive.alt.length) qLive.svar[e.id] = { i: s.i, ms: Math.max(0, Math.min(+s.ms || 0, qLive.sek * 1000)) };
+    }
+    if (elever.length && elever.every(e => e.id in qLive.svar)) lukkSporsmal();
+  }
+  oppdaterBar();
+  if (item().t === 'tittel' || qLive) delvis();
+}
+
+// Status som elevene leser. Holdes under 4000 tegn.
+function sendStatus() {
+  const it = item(), p = { role: 'leder', app: 'adr-okt', fase: 'lysbilde', st: KD.ST[S.st].tittel, poeng: S.poeng };
+  if (it.t === 'quiz' && qLive && qLive.fase !== 'klar') {
+    const q = QI[it.id];
+    p.fase = qLive.fase === 'aapen' ? 'sporsmal' : 'fasit';
+    p.q = { id: q.id, rid: qLive.rid, tekst: q.sporsmal, alt: qLive.alt, sek: qLive.sek };
+    if (qLive.fase === 'fasit') p.fasit = { i: qLive.riktig, forklaring: q.forklaring.slice(0, 400) };
+  } else if (it.t === 'lab' && S.labSendt === it.id) {
+    p.fase = 'lab'; p.lab = { navn: KD.labs[it.id].navn, url: KURS + '#lab=' + it.id };
+  } else if (it.t === 'tavle' || it.t === 'slutt') p.fase = 'slutt';
+  if (JSON.stringify(p).length > 3900 && p.fasit) p.fasit.forklaring = '';
+  R.sett(p);
+}
+
+function ga(d) {
+  if (qLive && qLive.fase === 'aapen') return;
+  const n = S.pos + d;
+  if (n < 0 || n >= S.agenda.length) return;
+  S.pos = n; S.labSendt = null; lagre(); tegn();
+}
+
+function tegn() {
+  clearInterval(tikk); qLive = null;
+  const it = item(), st = KD.ST[S.st];
+  if (it.t === 'quiz') {
+    const q = QI[it.id], tidligere = S.res[it.id];
+    if (tidligere) qLive = { id: q.id, rid: tidligere.rid, fase: 'fasit', alt: tidligere.alt, riktig: tidligere.riktig, svar: tidligere.svar, sek: tidligere.sek };
+    else {
+      const rek = shuffle(q.alternativer.map((x, i) => ({ x, i })));
+      qLive = { id: q.id, fase: 'klar', alt: rek.map(o => o.x), riktig: rek.findIndex(o => o.i === 0), svar: {}, sek: S.o.sek * (q.oppslag ? 2 : 1) };
+    }
+  }
+  $('scene').innerHTML = `<div class="scene-wrap">
+    <div class="bar"><span class="t">ADR · <span>${st.n}.</span> ${esc(st.tittel)}</span>
+      <span class="join"><button class="qrmini" id="qrMini" aria-label="Vis QR-koden stor"></button><span>Kode<br><span class="code">${esc(S.kode)}</span></span></span>
+      <span class="count" id="ant"></span></div>
+    <div class="stage" id="stage"></div>
+    <div class="foot"><button id="tilbake">◀ Forrige</button><button class="primary" id="frem">Neste ▶</button>
+      <span class="prog"><i style="width:${100 * (S.pos + 1) / S.agenda.length}%"></i></span><span class="pos">${S.pos + 1} / ${S.agenda.length}</span>
+      <button id="ekstra" title="Et tilfeldig spørsmål fra stasjonen nå (Q)">+ Spørsmål</button>
+      <button id="fullskjerm" title="Fullskjerm (F)">⛶</button><button id="slutt">Avslutt</button></div></div>`;
+  drawQR($('qrMini'), elevUrl(S.kode), 112);
+  $('qrMini').onclick = () => { drawQR($('qrBig'), elevUrl(S.kode), Math.min(innerWidth, innerHeight) * 0.7); $('qrDlg').showModal(); };
+  $('tilbake').onclick = () => ga(-1);
+  $('frem').onclick = frem;
+  $('ekstra').onclick = ekstraSporsmal;
+  $('fullskjerm').onclick = fullskjerm;
+  $('slutt').onclick = () => { if (confirm('Avslutte økta? Poengene slettes.')) { lagret(OKT_KEY, null); avsluttScene(); visVelg(); } };
+  stage();
+  oppdaterBar();
+  sendStatus();
+}
+
+function frem() {
+  if (qLive && qLive.fase === 'klar') return startSporsmal();
+  if (qLive && qLive.fase === 'aapen') return lukkSporsmal();
+  ga(1);
+}
+
+function oppdaterBar() {
+  const a = $('ant'); if (!a) return;
+  const n = elever.length;
+  a.textContent = !tilkoblet ? 'Ingen forbindelse …' : qLive && qLive.fase === 'aapen' ? `${Object.keys(qLive.svar).length} av ${n} har svart` : `${n} ${n === 1 ? 'elev' : 'elever'}`;
+  const f = $('frem');
+  if (f) f.textContent = qLive && qLive.fase === 'klar' ? 'Start spørsmålet ▶' : qLive && qLive.fase === 'aapen' ? 'Vis svaret ▶' : 'Neste ▶';
+}
+
+const fasit = () => S.agenda.filter(x => x.t === 'quiz' && S.res[x.id]).length;
+const antQuiz = () => S.agenda.filter(x => x.t === 'quiz').length;
+const nrQuiz = () => S.agenda.slice(0, S.pos + 1).filter(x => x.t === 'quiz').length;
+
+function stage() {
+  const it = item(), el = $('stage'), st = KD.ST[S.st];
+  if (it.t === 'tittel') {
+    el.innerHTML = `<div class="slide title-slide"><p class="kicker">ADR grunnkurs · dag ${st.dag} · stasjon ${st.n}</p><h3>${esc(st.tittel)}</h3>
+      <p class="desc">${esc(st.beskrivelse)}</p>
+      <div class="bigjoin"><div class="qr" id="qrTittel"></div><div><p class="kicker" style="margin:0">Bli med på mobilen</p><div class="code">${esc(S.kode)}</div><div class="url">${esc(elevUrl().replace(/^https?:\/\//, ''))}</div></div></div>
+      <div class="names" id="navneliste"></div></div>`;
+    drawQR($('qrTittel'), elevUrl(S.kode), 200);
+    delvis();
+  } else if (it.t === 'fakta') {
+    const f = FI[it.k], lang = f.punkter.join('').length > 700 || f.punkter.length > 7;
+    el.innerHTML = `<div class="slide"><p class="kicker">Emne ${esc(f.em)}: ${esc(KD.emner[f.em])}</p><h3>${sig(f.tittel)}</h3>
+      ${f.bilde ? `<div class="img">${f.bilde}</div>` : ''}<ul class="${lang ? 'dense' : ''}">${f.punkter.map(p => `<li>${sig(p)}</li>`).join('')}</ul></div>`;
+  } else if (it.t === 'quiz') {
+    tegnQuiz();
+  } else if (it.t === 'lab') {
+    const l = KD.labs[it.id], url = KURS + '#lab=' + it.id;
+    el.innerHTML = `<div class="slide lab"><p class="kicker">Lab</p><h3>${esc(l.navn)}</h3>
+      <div class="labgrid"><div class="qr" id="qrLab"></div><div><p>${esc(l.beskrivelse)}</p>
+      <div class="row"><button class="primary" id="sendLab">${S.labSendt === it.id ? 'Sendt til elevene ✓' : 'Send til elevenes mobiler'}</button><a href="${esc(url)}" target="_blank" rel="noopener"><button>Åpne her</button></a></div></div></div></div>`;
+    drawQR($('qrLab'), url, 200);
+    $('sendLab').onclick = () => { S.labSendt = it.id; lagre(); sendStatus(); $('sendLab').textContent = 'Sendt til elevene ✓'; };
+  } else if (it.t === 'runde') {
+    el.innerHTML = `<div class="slide title-slide"><p class="kicker">${esc(st.tittel)}</p><h3>Sluttrunde</h3><p class="desc">${antQuiz() - fasit()} spørsmål til. Les nøye – se etter signalordene.</p></div>`;
+  } else if (it.t === 'tavle') {
+    el.innerHTML = `<div class="slide board"><p class="kicker">Resultat</p><h3>Poengtavla</h3>${tavle(10)}</div>`;
+  } else {
+    el.innerHTML = oppsummering();
+    const b = $('repeter');
+    if (b) b.onclick = () => {
+      const svake = svakeSporsmal().map(x => x.q.id);
+      for (const id of svake) delete S.res[id];
+      S.agenda.splice(S.agenda.length - 2, 0, { t: 'runde' }, ...svake.map(id => ({ t: 'quiz', id })));
+      S.pos = S.agenda.length - 2 - svake.length - 1; lagre(); tegn();
+    };
+  }
+}
+
+// Navnene på tittelsiden og tellingen under et åpent spørsmål oppdateres uten å tegne alt på nytt
+function delvis() {
+  const nl = $('navneliste');
+  if (nl) nl.innerHTML = elever.length ? elever.map(e => `<span>${esc(e.navn)}</span>`).join('') : '<span class="muted">Venter på elevene …</span>';
+  if (qLive && qLive.fase === 'aapen') oppdaterBar();
+}
+
+function tegnQuiz() {
+  const q = QI[item().id], el = $('stage'), v = qLive;
+  const meta = `<div class="q-meta"><span class="tag">Spørsmål ${nrQuiz()} av ${antQuiz()}</span>${q.oppslag ? '<span class="tag ute">Slå opp i Tabell A</span>' : ''}${q.utenforBoka ? `<span class="tag ute">${esc(q.utenforBoka)}</span>` : ''}${q.malgruppe === 'b' ? '<span class="tag">For bedriften</span>' : ''}<span class="timer" id="timer"></span></div>`;
+  if (v.fase === 'klar') {
+    el.innerHTML = `<div class="slide">${meta}<p class="q-text">${esc(q.sporsmal)}</p><p class="muted">Trykk «Start spørsmålet» (mellomrom) når klassen er klar. De har ${v.sek} sekunder.</p></div>`;
+    return;
+  }
+  const tall = [0, 0, 0, 0]; Object.values(v.svar).forEach(s => tall[s.i]++);
+  const tot = Object.keys(v.svar).length || 1, vis = v.fase === 'fasit';
+  el.innerHTML = `<div class="slide">${meta}<p class="q-text">${vis ? sig(esc(q.sporsmal)) : esc(q.sporsmal)}</p>
+    <div class="opts${vis ? ' reveal' : ''}">${v.alt.map((x, i) => `<div class="opt o${i}${vis && i === v.riktig ? ' right' : ''}"><span class="k">${LETTERS[i]}</span><span class="x">${vis ? sig(esc(x)) : esc(x)}</span>${vis ? `<span class="n">${tall[i]}</span><span class="bar-fill" style="transform:scaleX(${tall[i] / tot})"></span>` : ''}</div>`).join('')}</div>
+    ${vis ? `<div class="after"><div class="expl">${q.forklaring ? `<p>${sig(esc(q.forklaring))}</p>` : ''}<p class="src">Kilde: ${esc(q.kilde)}${q.bok.length ? ' · ' + q.bok.map(b => `${esc(b.tekst)} s. ${b.side}`).join(', ') : ''}</p></div>
+      <div class="top5"><h4>Topp 5</h4>${tavle(5)}</div></div>` : ''}</div>`;
+  if (v.fase === 'aapen') {
+    const t = $('timer'), slutt = v.start + v.sek * 1000;
+    const vis1 = () => { const s = Math.max(0, Math.ceil((slutt - Date.now()) / 1000)); t.textContent = s; t.classList.toggle('low', s <= 5); if (s <= 0) lukkSporsmal(); };
+    vis1(); tikk = setInterval(vis1, 250);
+  }
+}
+
+function startSporsmal() {
+  // Hver visning av et spørsmål får sin egen ID, så svar fra en tidligere runde med samme spørsmål ikke teller
+  qLive.fase = 'aapen'; qLive.start = Date.now(); qLive.rid = Math.random().toString(36).slice(2, 10);
+  tegnQuiz(); oppdaterBar(); sendStatus();
+}
+
+// Svarene som kommer i siste liten, får litt over ett sekund på å nå fram før fasiten vises
+function lukkSporsmal() {
+  if (!qLive || qLive.fase !== 'aapen' || qLive.lukker) return;
+  qLive.lukker = true; clearInterval(tikk);
+  const t = $('timer'); if (t) t.textContent = '…';
+  setTimeout(() => {
+    const v = qLive; if (!v || v.fase !== 'aapen') return;
+    v.fase = 'fasit';
+    // Riktig svar gir 500–1000 poeng, mer jo raskere
+    for (const [id, s] of Object.entries(v.svar)) if (s.i === v.riktig) S.poeng[id] = (S.poeng[id] || 0) + Math.round(1000 - 500 * s.ms / (v.sek * 1000));
+    for (const e of elever) if (!(e.id in S.poeng)) S.poeng[e.id] = 0;
+    S.res[v.id] = { rid: v.rid, alt: v.alt, riktig: v.riktig, svar: v.svar, sek: v.sek };
+    lagre(); tegnQuiz(); oppdaterBar(); sendStatus();
+  }, 1300);
+}
+
+function ekstraSporsmal() {
+  if (qLive && qLive.fase === 'aapen') return;
+  const brukt = new Set(S.agenda.filter(x => x.t === 'quiz').map(x => x.id));
+  const q = shuffle(KD.sporsmal.filter(x => x.st === S.st && !brukt.has(x.id) && !x.oppslag))[0];
+  if (!q) return;
+  S.agenda.splice(S.pos + 1, 0, { t: 'quiz', id: q.id });
+  ga(1);
+}
+
+function tavle(n) {
+  const rad = Object.entries(S.poeng).map(([id, p]) => ({ navn: S.navn[id] || '?', p })).sort((a, b) => b.p - a.p).slice(0, n);
+  return rad.length ? `<ol>${rad.map(r => `<li><span>${esc(r.navn)}</span><b>${r.p}</b></li>`).join('')}</ol>` : '<p class="muted">Ingen poeng ennå.</p>';
+}
+
+function svakeSporsmal() {
+  return Object.entries(S.res).map(([id, r]) => {
+    const n = Object.keys(r.svar).length, rett = Object.values(r.svar).filter(s => s.i === r.riktig).length;
+    return { q: QI[id], n, pct: n ? Math.round(100 * rett / n) : null };
+  }).filter(x => x.q && x.n && x.pct < 60).sort((a, b) => a.pct - b.pct);
+}
+function oppsummering() {
+  const alle = Object.entries(S.res).map(([id, r]) => {
+    const n = Object.keys(r.svar).length, rett = Object.values(r.svar).filter(s => s.i === r.riktig).length;
+    return { q: QI[id], n, pct: n ? Math.round(100 * rett / n) : null };
+  }).filter(x => x.q).sort((a, b) => (a.pct ?? 101) - (b.pct ?? 101));
+  const svake = svakeSporsmal().length;
+  return `<div class="slide"><p class="kicker">${esc(KD.ST[S.st].tittel)}</p><h3>Hva satt?</h3>
+    ${alle.length ? `<div class="sum">${alle.map(x => `<div class="it"><span class="pct${x.pct != null && x.pct < 60 ? ' low' : ''}">${x.pct == null ? '–' : x.pct + ' %'}</span>
+      <span class="q">${esc(x.q.sporsmal)}<small>Riktig: ${esc(x.q.alternativer[0])} · ${esc(x.q.kilde)}${x.q.bok.length ? ' · s. ' + x.q.bok.map(b => b.side).join(', ') : ''} · ${x.n} svar</small></span></div>`).join('')}</div>` : '<p class="muted">Ingen spørsmål er besvart.</p>'}
+    ${svake ? `<p style="margin-top:18px"><button class="primary" id="repeter">Ta de ${svake} vanskeligste igjen</button></p>` : ''}</div>`;
+}
+
+function fullskjerm() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }
+addEventListener('keydown', e => {
+  if ($('scene').hidden || e.target.closest('input, select, textarea') || $('qrDlg').open) return;
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown' || e.key === 'Enter') { e.preventDefault(); frem(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); ga(-1); }
+  else if (e.key === 'f' || e.key === 'F') fullskjerm();
+  else if (e.key === 'q' || e.key === 'Q') ekstraSporsmal();
+});
+$('qrDlg').addEventListener('click', () => $('qrDlg').close());
+
+// ---------- Eleven ----------
+// Eleven sender navnet og svaret sitt. Fasit og poeng kommer fra læreren.
+let E = null;
+function visElev() {
+  const kode = (location.hash.match(/^#elev=(\d{4})$/) || [])[1] || '';
+  const navn = (lagret('adr-okt-navn') || '');
+  $('elev').hidden = false;
+  $('elev').innerHTML = `<header><h1>ADR-<span>økt</span></h1></header>
+    <section class="panel"><h2>Bli med</h2>
+      <form id="bliMed" style="display:grid;gap:10px">
+        <input id="eKode" inputmode="numeric" pattern="\\d{4}" maxlength="4" placeholder="Kode (fire siffer)" aria-label="Kode" value="${esc(kode)}" required>
+        <input id="eNavn" maxlength="20" placeholder="Fornavn" aria-label="Fornavn" autocomplete="given-name" value="${esc(navn)}" required>
+        <button class="primary" type="submit">Bli med</button>
+      </form>
+      <p class="muted" style="margin:10px 0 0;font-size:13px">Navnet vises på poengtavla. Bruk fornavnet ditt. Ingenting lagres etter økta.</p>
+      <p class="msg" id="eMsg" hidden></p></section>`;
+  $(kode ? 'eNavn' : 'eKode').focus();
+  $('bliMed').onsubmit = e => {
+    e.preventDefault();
+    const k = $('eKode').value.trim(), n = $('eNavn').value.trim().slice(0, 20);
+    if (!/^\d{4}$/.test(k) || !n) return;
+    lagret('adr-okt-navn', n);
+    E = { kode: k, navn: n, leder: null, svar: null, qVist: null, sistFase: '' };
+    E.R = rom(k, { onPeers: elevMottar, onFeil: s => elevFeil(s === 429 ? 'Økta er full.' : 'Kunne ikke bli med.') });
+    E.R.sett({ role: 'elev', navn: n });
+    tegnElev();
+  };
+}
+function elevFeil(msg) { if (E && E.R) E.R.forlat(); E = null; visElev(); $('eMsg').hidden = false; $('eMsg').textContent = msg; }
+
+function elevMottar(peers, ok) {
+  if (!E) return;
+  E.ok = ok;
+  // Laster læreren siden på nytt, ligger den gamle statusen igjen en stund. Den nyeste gjelder.
+  if (peers) E.leder = (peers.filter(p => p.presence.role === 'leder' && p.presence.app === 'adr-okt').sort((a, b) => (b.ts || 0) - (a.ts || 0))[0] || {}).presence || null;
+  const L = E.leder, nokkel = L ? L.fase + (L.q ? L.q.rid : '') + (L.lab ? L.lab.url : '') : 'ingen';
+  if (L && L.fase === 'sporsmal' && E.qVist !== L.q.rid) { E.qVist = L.q.rid; E.vistTid = Date.now(); }
+  if (nokkel !== E.sistFase || !ok) { E.sistFase = nokkel; tegnElev(); }
+  else tegnMeg();
+}
+
+function minePoeng() {
+  const p = E.leder && E.leder.poeng || {}, mine = p[E.R.me] || 0;
+  const plass = 1 + Object.values(p).filter(x => x > mine).length;
+  return { mine, plass, av: Object.keys(p).length };
+}
+function tegnMeg() {
+  const m = $('meg'); if (!m) return;
+  const { mine, plass, av } = minePoeng();
+  m.innerHTML = `<b>${esc(E.navn)}</b><span>${mine} poeng${av ? ` · ${plass}. plass av ${av}` : ''}</span>`;
+}
+
+function tegnElev() {
+  const L = E.leder, el = $('elev');
+  let html = '';
+  if (!E.ok && E.ok !== undefined) html = `<div class="status"><b>Mister forbindelsen …</b>Sjekk nettet. Du er fortsatt med.</div>`;
+  else if (!L) html = `<div class="status"><b>Venter på læreren</b>Kode ${esc(E.kode)}</div>`;
+  else if (L.fase === 'sporsmal') {
+    const svart = E.svar && E.svar.rid === L.q.rid ? E.svar.i : null;
+    html = `<p class="q-text">${esc(L.q.tekst)}</p><div class="opts${svart != null ? ' sent' : ''}">${L.q.alt.map((x, i) => `<button class="opt o${i}${svart === i ? ' chosen' : ''}" data-i="${i}" ${svart != null ? 'disabled' : ''}><span class="k">${LETTERS[i]}</span><span class="x">${esc(x)}</span></button>`).join('')}</div>
+      ${svart != null ? '<p class="muted" style="text-align:center">Svaret er sendt. Se på storskjermen.</p>' : ''}`;
+  } else if (L.fase === 'fasit') {
+    const s = E.svar && E.svar.rid === L.q.rid ? E.svar.i : null, rett = s === L.fasit.i;
+    html = `<div class="res ${s == null ? 'none' : rett ? 'ok' : 'no'}"><b>${s == null ? 'Ikke svart' : rett ? 'Riktig!' : 'Feil'}</b>${s != null && !rett ? 'Riktig svar: ' + LETTERS[L.fasit.i] : ''}</div>
+      <div class="expl"><p><b>${LETTERS[L.fasit.i]}: ${sig(esc(L.q.alt[L.fasit.i]))}</b></p>${L.fasit.forklaring ? `<p>${sig(esc(L.fasit.forklaring))}</p>` : ''}</div>`;
+  } else if (L.fase === 'lab') {
+    html = `<div class="status"><b>Lab</b>${esc(L.lab.navn)}</div><a class="btnlink" href="${esc(L.lab.url.startsWith(KURS) ? L.lab.url : '#')}" target="_blank" rel="noopener">Åpne laben</a>
+      <p class="muted" style="text-align:center">Laben åpnes i en ny fane. Kom tilbake hit når du er ferdig.</p>`;
+  } else if (L.fase === 'slutt') {
+    const { mine, plass, av } = minePoeng();
+    html = `<div class="status"><b>${plass}. plass</b>${mine} poeng${av ? ` av ${av} elever` : ''}. Takk for nå!</div>`;
+  } else html = `<div class="status"><b>Følg med på storskjermen</b>${esc(L.st || '')}</div>`;
+  el.innerHTML = `<div class="me" id="meg"></div>${html}`;
+  tegnMeg();
+  el.querySelectorAll('.opt[data-i]').forEach(b => b.onclick = () => {
+    if (!E.leder || E.leder.fase !== 'sporsmal') return;
+    E.svar = { rid: E.leder.q.rid, i: +b.dataset.i, ms: Date.now() - (E.vistTid || Date.now()) };
+    E.R.sett({ role: 'elev', navn: E.navn, svar: E.svar });
+    tegnElev();
+  });
+}
+
+// ---------- Start ----------
+if (/^#elev/.test(location.hash)) visElev();
+else { $('laerer').hidden = false; if (auth) visVelg(); else visLogin(''); }
+addEventListener('pagehide', () => { if (R) R.forlat(); if (E && E.R) E.R.forlat(); });
+</script>

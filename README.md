@@ -52,6 +52,19 @@ Kundene ligger som dialogtrær i `KUNDER` i siden. En ny kunde er et nytt objekt
 - Bildet lagres ikke. Oppgaveteksten, svaret og vurderingen lagres i containeren `adroppgaver` hos læreren som eier klassekoden, og slettes etter to år. Læreren ser dem på `adr.html#laerer`, kan filtrere på vurdering, slette og laste ned JSON for å forbedre spørsmålene i ADR-kurset.
 - Kostnad: omtrent 15 000–25 000 tokens inn og 2 000–4 000 ut per oppgave. Utgiftsgrensen i Claude Console gjelder også her.
 
+## ADR-økt
+
+`okt.html` er undervisningsmodusen for ADR grunnkurs: lysbilder, live-quiz og labber i én økt per stasjon. Læreren viser økta på storskjerm, og elevene svarer på mobilen.
+
+- **Læreren** logger inn med lærerkoden, velger stasjon (dag 1–3) og antall spørsmål, sekunder per spørsmål, om oppslag i Tabell A skal være med (dobbel tid) og målgruppe. Økta får en kode på fire sifre og en QR-kode.
+- **Lysbilder**: ett per fagkort i stasjonen, med signalordene markert. Spørsmålene blandes inn mellom lysbildene (rundt 60 %), labbene kommer etter lysbildene, og resten av spørsmålene i en sluttrunde. Til slutt kommer poengtavla og «Hva satt?», som viser hvor mange som svarte riktig på hvert spørsmål, med kilde og side. Spørsmål under 60 % kan tas igjen.
+- **Quiz**: læreren starter spørsmålet, og elevene svarer på mobilen innen tida. Fasiten vises når tida er ute eller alle har svart, med fordelingen av svarene, forklaringen, kilden og topp 5. Riktig svar gir 500–1000 poeng, mer jo raskere.
+- **Labber**: lysbildet har QR-kode og «Send til elevenes mobiler», som gir elevene en knapp som åpner laben i ADR-kurset (`adr-kurs/#lab=<id>`).
+- **Eleven** går til `okt.html#elev` (eller skanner QR-koden, som fyller inn koden) og skriver fornavnet. Ingenting lagres etter økta.
+- Taster: → / mellomrom / Enter neste, ← forrige, F fullskjerm, Q et ekstra spørsmål fra stasjonen.
+- Live-delen bruker `POST /api/rom/{kode}` som Tavle, med `role: 'leder'` og `app: 'adr-okt'` for læreren. Økta (poeng og svar) lagres i nettleseren til læreren i 8 timer, så siden kan lastes på nytt.
+- Fagstoffet og spørsmålene ligger i ADR-kurset og leses fra `https://seiknes-ui.github.io/simmulator/adr-kurs/kursdata.json`, som lages av `adr-kurs/verktoy/kursdata.mjs` i repoet simmulator. Lokalt leses `dist/kursdata.json` først, hvis du kopierer den dit.
+
 ## Struktur
 
 | Sti | Innhold |
@@ -61,6 +74,7 @@ Kundene ligger som dialogtrær i `KUNDER` i siden. En ny kunde er et nytt objekt
 | `kurs.html` | Kursstien for truckførerkurset. Samme format som `index.html`. |
 | `adr.html` | ADR-oppgavesjekk med bilde. Elevvisning, og lærervisning på `#laerer`. Samme format som `index.html`. |
 | `tilbakemelding.html` | Kurstilbakemelding med fjes. Elevvisning, og lærervisning på `#laerer`. Samme format som `index.html`. |
+| `okt.html` | ADR-økt: lysbilder og live-quiz på storskjerm, elevvisning på `#elev`. Samme format som `index.html`. |
 | `laerer.html` | Lærersiden med lenker til lærer- og admindelene i alle verktøyene. Samme format som `index.html`. |
 | `scripts/bygg.mjs` | Lager sidene i `dist/` med fullt dokumentskall for Azure (`npm run build`). |
 | `api/` | Azure Functions (Node 20): lærerinnlogging, lagring i Cosmos DB og live-rom. |
