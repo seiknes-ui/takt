@@ -58,7 +58,7 @@ Kundene ligger som dialogtrær i `KUNDER` i siden. En ny kunde er et nytt objekt
 |---|---|
 | `index.html` | Hele appen. Skrevet som sideinnhold, slik at den også kan publiseres som Artifact på claude.ai. |
 | `kundeservice.html` | Kundeservice-simulatoren. Samme format som `index.html`. |
-| `kurs.html` | Kursstien for truckførerkurset. Samme format som `index.html`. |
+| `kurs.html` | Truck kurs for truckførerkurset. Samme format som `index.html`. |
 | `adr.html` | ADR-oppgavesjekk med bilde. Elevvisning, og lærervisning på `#laerer`. Samme format som `index.html`. |
 | `tilbakemelding.html` | Kurstilbakemelding med fjes. Elevvisning, og lærervisning på `#laerer`. Samme format som `index.html`. |
 | `laerer.html` | Lærersiden med lenker til lærer- og admindelene i alle verktøyene. Samme format som `index.html`. |
@@ -75,10 +75,10 @@ Appen finner selv ut hvor den kjører. På claude.ai brukes plattformens sanntid
   - `oppsett` (partisjonsnøkkel `/laererId`): lærerens aktive oppsett.
   - `runder` (`/laererId`): rundeloggen.
   - `rom` (`/kode`, TTL 60 s): live-status under runder.
-  - `kurs` (`/laererId`): eksamensnotater til Kursstien, ett dokument per modul, felles for lærerne. Bare for innlogget lærer.
+  - `kurs` (`/laererId`): eksamensnotater til Truck kurs, ett dokument per modul, felles for lærerne. Bare for innlogget lærer.
 - **Live-runder**: hver enhet sender sin status til `POST /api/rom/{lagkode}` omtrent hvert sekund og får tilbake statusen til alle i laget. Bare en innlogget lærer kan være tavle, og bare én lærer kan bruke samme lagkode om gangen.
 
-## Kursstien
+## Truck kurs
 
 `kurs.html` er truckførerkurset som en sti med én stasjon per leksjon i Arbeidstilsynets opplæringsplaner (modul 1, august 2023, og modul 2.2, juni 2022). Leksjonene er nummerert som i skolens kvalitetshåndbok, og eksamen tas i Dugga. Læreren viser på tavla, og elevene svarer på telefonen.
 
@@ -119,9 +119,9 @@ Modul 2.2, i tillegg, på 2 × 45 min:
 
 ## Lærersiden
 
-`laerer.html` samler lærer- og admindelene i alle verktøyene: Daglig kontroll og oppkjøring, logistikk-treningen, Kursstien, Taktlinja, Speditøren, kundeservice-rapportene, kvalitetsoversikten og Fraktvekt-labben. Lenken «Lærerside» på forsiden av simulatorene peker hit.
+`laerer.html` samler lærer- og admindelene i alle verktøyene: Daglig kontroll og oppkjøring, logistikk-treningen, Truck kurs, Taktlinja, Speditøren, kundeservice-rapportene, kvalitetsoversikten og Fraktvekt-labben. Lenken «Lærerside» på forsiden av simulatorene peker hit.
 
-- **Innlogging**: samme lærerkode som Taktlinja. Innloggingen lagres som `taktlinja-laerer`, akkurat som i Taktlinja og Kursstien, så én innlogging gjelder alle tre.
+- **Innlogging**: samme lærerkode som Taktlinja. Innloggingen lagres som `taktlinja-laerer`, akkurat som i Taktlinja og Truck kurs, så én innlogging gjelder alle tre.
 - **Lenkene** ligger i `api/src/lib/lenker.js` og hentes med `GET /api/lenker`, som krever lærertoken. De står altså ikke i kildekoden til siden. Hvert kort viser hvilken kode verktøyet selv krever, men selve kodene står ikke noe sted.
 - **Nytt verktøy**: legg til et kort i `SEKSJONER` i `lenker.js`.
 

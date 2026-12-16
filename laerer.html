@@ -74,7 +74,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; max-width: 70ch
 
   <section class="login" id="login" hidden>
     <h2>Logg inn</h2>
-    <p class="lead" style="margin-top:0">Bruk samme lærerkode som i Taktlinja. Du blir da også logget inn i Taktlinja og Kursstien.</p>
+    <p class="lead" style="margin-top:0">Bruk samme lærerkode som i Taktlinja. Du blir da også logget inn i Taktlinja og Truck kurs.</p>
     <form class="row" id="loginForm">
       <input id="kode" type="password" autocomplete="current-password" placeholder="Lærerkode" aria-label="Lærerkode" required>
       <button class="primary" type="submit">Logg inn</button>
@@ -88,7 +88,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; max-width: 70ch
 </div>
 
 <script>
-// Samme lagring som Taktlinja og Kursstien bruker, så én innlogging gjelder alle tre.
+// Samme lagring som Taktlinja og Truck kurs bruker, så én innlogging gjelder alle tre.
 const AUTH_KEY = 'taktlinja-laerer';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

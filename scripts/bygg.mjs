@@ -1,7 +1,7 @@
 // Lager dist/ for Azure Static Web Apps fra sidene i rota (index.html og kundeservice.html).
 // Sidene er skrevet som innholdet i en side (slik claude.ai Artifacts vil ha det),
 // så her legges dokumentskallet rundt: doctype, head med metadata og stil, og body.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync } from 'node:fs';
 
 const SIDER = ['index.html', 'kundeservice.html', 'kvalitet.html', 'kurs.html', 'laerer.html', 'tilbakemelding.html', 'adr.html'];
 
@@ -36,4 +36,10 @@ ${body}
 
   writeFileSync(new URL('../dist/' + side, import.meta.url), html);
   console.log(`dist/${side} skrevet (${Math.round(html.length / 1024)} kB)`);
+}
+
+// Bilder og animasjoner som sidene bruker.
+if (existsSync(new URL('../grafikk/', import.meta.url))) {
+  cpSync(new URL('../grafikk/', import.meta.url), new URL('../dist/grafikk/', import.meta.url), { recursive: true });
+  console.log('dist/grafikk/ kopiert');
 }

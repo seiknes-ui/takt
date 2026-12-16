@@ -1,10 +1,10 @@
-<title>Kursstien</title>
+<title>Truck kurs</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;600;700&display=swap">
 <style>
-/* Kursstien: læreren styrer leksjonen fra tavla, elevene svarer på telefonen. Samme verkstedstil som Taktlinja. */
+/* Truck kurs: læreren styrer leksjonen fra tavla, elevene svarer på telefonen. Samme verkstedstil som Taktlinja. */
 :root {
   --bg: #E8EBE7; --surface: #F7F8F5; --ink: #1B201E; --muted: #5A6560; --line: #C6CDC8;
   --accent: #F2B300; --on-accent: #1B201E; --ok: #2B9A58; --warn: #D89A00; --bad: #D0392A;
@@ -102,6 +102,7 @@ svg text { font-family: var(--body); }
 .tv-foot .prog i.akt { outline: 1px solid var(--a1); outline-offset: 1px; }
 .fig { width: 100%; height: auto; display: block; }
 .figbox { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px; }
+.figbox img.bilde { display: block; width: 100%; height: auto; border-radius: 4px; }
 .ctl { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 12px; align-items: center; margin-top: 10px; font-size: 15px; }
 .ctl input[type=range] { width: 100%; padding: 0; accent-color: var(--accent); }
 .ctl output { font-family: var(--mono); min-width: 7ch; text-align: right; }
@@ -193,7 +194,7 @@ svg text { font-family: var(--body); }
 <section id="v-start">
   <div class="top">
     <div>
-      <h1>Kurs<span>stien</span></h1>
+      <h1>Truck <span>kurs</span></h1>
       <p class="lead" style="margin:8px 0 0">Truckførerkurset leksjon for leksjon etter Arbeidstilsynets opplæringsplaner. Læreren viser på tavla, elevene svarer på telefonen.</p>
     </div>
   </div>
@@ -818,35 +819,53 @@ svg text { font-family: var(--body); }
     emner: ['Hvorfor sikkerhetsopplæring', 'Årsak til ulykker og skadestatistikk', 'Rapportering av uhell', 'Forsikring og økonomi', 'Adferd og holdninger til sikkerhet'],
     steg: [
       { id: 'inn', type: 'velkommen', min: 2, tittel: 'Hvorfor sikkerhetsopplæring' },
-      { id: 'gjett', type: 'valg', min: 3, tittel: 'Hvorfor skjer ulykker?',
+      { id: 'gjett', type: 'valg', min: 2, tittel: 'Hvorfor skjer ulykker?',
+        bilde: { src: 'grafikk/hvorfor-skjer-ulykker.jpg', alt: 'Truckfører i blomstrete skjorte kjører med en altfor høy og ustø last mens en kollega roper advarsel.' },
         spm: 'Hva tror du er den vanligste årsaken til ulykker med arbeidsutstyr?',
         valg: ['Tekniske feil på utstyret', 'Menneskelige feilvurderinger', 'Dårlig vær', 'Uflaks'], riktig: 1,
         forklaring: 'De fleste ulykker skyldes menneskelige feilvurderinger, ikke tekniske feil. Derfor handler opplæringen like mye om holdninger som om teknikk.' },
       { id: 'film', type: 'tavle', min: 3, tittel: 'Film: Innledning', film: { kap: 'Modul 1.1 kapittel 1', fil: 'Mod 1.1 video/Kap 1.   Innledning.m4v', tid: '2:28' },
         punkter: ['Hvorfor kreves det opplæring?', 'Hvem har nytte av opplæringen?'] },
-      { id: 'opplaering', type: 'tavle', min: 8, tittel: 'Tre typer opplæring',
-        punkter: ['Dokumentert sikkerhetsopplæring for arbeidsutstyr som krever særlig aktsomhet (§§ 10-1 og 10-2).', 'Sertifisert sikkerhetsopplæring for blant annet truck med førerplass, kraner over 2 tm og masseforflytningsmaskiner over 15 kW (§ 10-3).', 'Utstyrsspesifikk opplæring på maskinen du skal bruke, i tillegg (§ 10-4).', 'Opplæringen går i moduler: 1.1 felles teori, 2 teori for maskintypen, 3 grunnleggende praksis og 4 praksis.', 'Du må være 18 år, fysisk og psykisk skikket, og ha bestått teori og praksis. Kompetansebeviset gjelder livet ut.'] },
-      { id: 'oppquiz', type: 'quiz', min: 7, tittel: 'Opplæringen',
+      { id: 'maal', type: 'tavle', min: 3, tittel: 'Hva skal opplæringen gi?',
+        punkter: ['Et trygt arbeidsmiljø og færre skader.', 'Bedre trivsel på jobben.', 'Bedre effektivitet og bedre økonomi for bedriften.', 'Opplæringen er for deg som skal bruke eller kjøre arbeidsutstyret.', 'Alle på arbeidsplassen skal vite hvilke oppgaver de har, og hvilken opplæring oppgavene krever.'] },
+      { id: 'opplaering', type: 'tavle', min: 6, tittel: 'Tre typer opplæring',
+        bilde: { src: 'grafikk/tre-typer-opplaering.jpg', alt: 'Instruktør peker på en tavle med de tre typene opplæring: dokumentert (§ 10-2), sertifisert (§ 10-3) og utstyrsspesifikk (§ 10-4), og modulene 1.1, 2, 3 og 4.' },
+        punkter: ['Dokumentert sikkerhetsopplæring: for arbeidsutstyr som krever særlig forsiktighet. Arbeidsgiver eller en annen kompetent person kan gi den (§ 10-2).', 'Sertifisert sikkerhetsopplæring: blant annet truck med fast førerplass, kraner over 2 tm og masseforflytningsmaskiner over 15 kW. Gis av en sertifisert opplæringsvirksomhet (§ 10-3).', 'Utstyrsspesifikk opplæring: på den maskinen du faktisk skal bruke, i tillegg til de to andre (§ 10-4).', 'Opplæringen går i moduler: 1.1 felles teori, 2 teori for maskintypen, 3 grunnleggende praksis og 4 praksis.'] },
+      { id: 'praksis', type: 'tavle', min: 4, tittel: 'Fra teori til praksis',
+        bilde: { src: 'grafikk/teori-til-praksis.jpg', alt: 'En elev består teoriprøven i klasserommet, og elever øver på truck i lagerhallen med instruktør og fadder.' },
+        punkter: ['Praksis kan først begynne når teorien er gjennomført og teoriprøvene bestått.', 'Modul 3 tas hos opplæringsvirksomheten, her på skolen.', 'Modul 4 er mengdetrening og kan tas i bedriften med en fadder.', 'Fadderen utnevnes av bedriften sammen med instruktør og verneombud, følger instruktørens opplegg og regnes som fører av maskinen.', 'Fadderen skal kunne gripe inn med en gang noe går galt.'] },
+      { id: 'alder', type: 'valg', min: 3, tittel: '17 år og truck',
+        spm: 'Ola er 17 år. Kan han jobbe alene med gaffeltruck på sommerjobben?',
+        valg: ['Ja, hvis han har fått nok opplæring', 'Nei, han kan bare få praktisk opplæring under tilsyn av en erfaren og kompetent person', 'Ja, hvis arbeidsgiver har gjort en risikovurdering', 'Ja, hvis han har bilsertifikat'], riktig: 1,
+        forklaring: 'Selvstendig arbeid med truck krever at du er fylt 18 år. Fra 17 år kan du få praktisk opplæring, og fra 16 år i videregående skole under skolens kyndige veiledning. Arbeidsgiver kan stille strengere krav, men ikke mildere.' },
+      { id: 'oppquiz', type: 'quiz', min: 5, tittel: 'Opplæringen',
         spm: [
           { s: 'Hva skal opplæringen i bruk av arbeidsutstyr omfatte?', v: ['Oppbygging, betjening, bruksegenskaper, vedlikehold og kontroll', 'Bare kjøring', 'Trafikkregler'], r: 0 },
           { s: 'Kreves det dokumentasjon på at føreren har fått opplæring?', v: ['Ja', 'Nei'], r: 0 },
           { s: 'Hvem har rett til å bruke arbeidsutstyret?', v: ['Alle med bilsertifikat', 'De som er fylt 18 år, er skikket og har fått riktig opplæring', 'Alle som er fysisk sterke nok'], r: 1 },
-          { s: 'Hvor får du nytt kompetansebevis hvis du mister det?', v: ['Politiet', 'Arbeidstilsynet', 'Registeret eller opplæringsvirksomheten som utstedte det'], r: 2 },
+          { s: 'Du har kompetansebevis for truck. Kan du kjøre alle trucker i den klassen på en ny jobb?', v: ['Ja, alt som står på beviset', 'Nei, du må i tillegg ha opplæring på den trucken du skal bruke', 'Ja, hvis du skriver under på at du kjenner farene'], r: 1 },
+          { s: 'Når kan den praktiske opplæringen begynne?', v: ['Med en gang, samtidig med teorien', 'Når teorien er gjennomført og teoriprøvene bestått', 'Når arbeidsgiver mener du er klar'], r: 1 },
         ] },
-      { id: 'holdning', type: 'tavle', min: 6, tittel: 'Holdninger til sikkerhet',
-        punkter: ['Ta deg tid. Stress og snarveier er en vanlig årsak til ulykker.', 'Følg reglene også når ingen ser deg.', 'Si fra når noe er farlig, også til kolleger.', 'En ulykke skjer ikke, den forårsakes.'] },
-      { id: 'rapport', type: 'tavle', min: 7, tittel: 'Uhell, forsikring og økonomi',
-        punkter: ['Meld fra til arbeidsgiver om alle uhell, skader og nestenuhell.', 'Arbeidsgiver skal registrere alle personskader.', 'Arbeidsgiver skal ha yrkesskadeforsikring. Den dekker skade på deg uten hensyn til skyld.', 'En ulykke koster: sykefravær, reparasjoner, produksjonsstans og i verste fall liv.'] },
-      { id: 'exit', type: 'quiz', min: 6, tittel: 'Exit ticket',
+      { id: 'bevis', type: 'tavle', min: 4, tittel: 'Kompetansebeviset',
+        bilde: { src: 'grafikk/kompetansebeviset.gif', alt: 'Tegnet truckfører i refleksjakke holder fram et kompetansebevis med klasser og symboler for maskiner.' },
+        punkter: ['Utstedes av opplæringsvirksomheten eller et bevisregister den har gitt fullmakt.', 'Viser hvilke klasser og hvilket utstyr du har opplæring på.', 'Gjelder livet ut og trenger ikke fornyes.', 'Mister du det, får du nytt fra den som utstedte det.', 'Har du bevis fra et annet EØS-land, må du ha vedtak fra Arbeidstilsynet i tillegg. Vedtaket viser hva du kan kjøre i Norge.'] },
+      { id: 'holdning', type: 'tavle', min: 4, tittel: 'Holdninger til sikkerhet',
+        bilde: { src: 'grafikk/holdninger-til-sikkerhet.gif', alt: 'Kollegaer i lagerhallen sier fra til hverandre om en farlig situasjon ved trucken.' },
+        punkter: ['Ingen regler hjelper hvis holdningen er dårlig.', 'Ta deg tid. Stress og snarveier er en vanlig årsak til ulykker.', 'Følg reglene også når ingen ser deg.', 'Følg med på det som skjer rundt deg, og undersøk det som virker utrygt.', 'Si fra når noe er farlig, også til kolleger.'] },
+      { id: 'rapport', type: 'tavle', min: 4, tittel: 'Uhell, forsikring og økonomi',
+        bilde: { src: 'grafikk/uhell-forsikring-okonomi.jpg', alt: 'Etter et uhell med en påkjørt reol: en skadet arbeider, en som noterer, og instruktøren med kompetansebevis og dokumentasjon.' },
+        punkter: ['Meld fra til arbeidsgiver om alle uhell, skader og nestenuhell.', 'Arbeidsgiver skal registrere alle personskader.', 'Arbeidsgiver skal ha yrkesskadeforsikring. Den dekker skade på deg uten hensyn til skyld.', 'Etter en ulykke er dokumentasjonen av opplæringen viktig, også for forsikringen.', 'En ulykke koster: sykefravær, reparasjoner, produksjonsstans og i verste fall liv.'] },
+      { id: 'exit', type: 'quiz', min: 5, tittel: 'Exit ticket',
         spm: [
           { s: 'Hva er målet med sikkerhetsopplæringen?', v: ['Sikrere arbeidsplasser', 'Høyere lønn', 'Raskere arbeid'], r: 0 },
           { s: 'Hva er den vanligste årsaken til ulykker med arbeidsutstyr?', v: ['Tekniske feil', 'Menneskelige feilvurderinger', 'Vær og føre'], r: 1 },
           { s: 'Hvem melder du fra til om en ulykke?', v: ['Arbeidsgiver', 'Vaktmesteren', 'Ingen, hvis ingen ble skadet'], r: 0 },
           { s: 'Hvor lenge gjelder kompetansebeviset?', v: ['5 år', '10 år', 'Livet ut'], r: 2 },
           { s: 'Hvilken opplæring får du i tillegg til den sertifiserte?', v: ['Utstyrsspesifikk opplæring på maskinen du skal bruke', 'Førstehjelpskurs', 'Ingen'], r: 0 },
+          { s: 'Hvor kan modul 4, mengdetreningen, tas?', v: ['Bare på skolen', 'I bedriften med en fadder', 'Hjemme'], r: 1 },
         ] },
-      { id: 'slutt', type: 'slutt', min: 3, tittel: 'Oppsummering',
-        punkter: ['Sertifisert, dokumentert og utstyrsspesifikk opplæring.', 'De fleste ulykker skyldes feilvurderinger. Holdninger betyr mye.', 'Meld fra om uhell og nestenuhell.'] },
+      { id: 'slutt', type: 'slutt', min: 2, tittel: 'Oppsummering',
+        punkter: ['Sertifisert, dokumentert og utstyrsspesifikk opplæring.', 'Praksis først etter bestått teori. Selvstendig arbeid fra 18 år.', 'De fleste ulykker skyldes feilvurderinger. Holdninger betyr mye.', 'Meld fra om uhell og nestenuhell.'] },
     ],
   };
 
@@ -1354,7 +1373,7 @@ svg text { font-family: var(--body); }
         gjor: 'Elevene svarer alene. Vis resultatet og ta opp det flest bommer på før dere avslutter.',
       },
       slutt: {
-        gjor: 'Bruk resultatet fra exit ticket til å repetere det som var vanskeligst. Minn om at elevene kan øve på egen hånd i Kursstien og i teoritreneren.',
+        gjor: 'Bruk resultatet fra exit ticket til å repetere det som var vanskeligst. Minn om at elevene kan øve på egen hånd i Truck kurs og i teoritreneren.',
       },
     },
     'm22-7': {
@@ -1679,15 +1698,75 @@ svg text { font-family: var(--body); }
   const FILMKILDE = 'Noorsi-film. Kvalitetshåndboka pkt. 6.7: video i hver leksjon.';
   Object.assign(NOTATER, {
     'm11-1': {
-      inn: { gjor: 'Presenter kurset: modul 1.1 er felles teori for kran, truck og masseforflytningsmaskiner, og avsluttes med prøve i Dugga. Presenter deg selv og la deltakerne presentere seg.', si: ['Leksjon 1 i modul 1.1 er satt av til 1 time.'], kilde: 'Kvalitetshåndboka pkt. 6.7, leksjon 1. Opplæringsplan modul 1 (august 2023).' },
-      gjett: { si: ['De fleste ulykker skyldes menneskelige feilvurderinger, ikke tekniske feil.'], kilde: 'Teoritreneren, fagkort «Ulykker og risiko».' },
-      film: { gjor: filmGjor, kilde: FILMKILDE },
-      opplaering: { si: ['§ 10-2: opplæringen skal gi kunnskap om oppbygging, betjening, bruksegenskaper, bruksområde, vedlikehold og kontroll. Den skal dokumenteres.', '§ 10-3 lister utstyret som krever sertifisert opplæring, blant annet truck med førerplass, kraner og masseforflytningsmaskiner over 15 kW.', 'Under 18 år er slikt arbeid forbudt, med unntak for opplæring fra 17 år, og fra 16 år i videregående under skolens kyndige veiledning (org./ledelse §§ 12-6 og 12-7).', 'Modul 3 tas hos opplæringsvirksomheten. Modul 4 kan tas i bedriften med fadder.'], kilde: 'Forskrift om utførelse av arbeid §§ 10-1 til 10-4. Forskrift om organisering, ledelse og medvirkning §§ 12-6 og 12-7.' },
-      oppquiz: { gjor: 'Elevene svarer alene. Gå gjennom svarene.' },
-      holdning: { spor: ['Hva gjør du hvis en kollega tar en farlig snarvei?', 'Hvorfor tar folk snarveier?'], kilde: 'Kvalitetshåndboka pkt. 6.7: adferd og holdninger til sikkerhet.' },
-      rapport: { si: ['Arbeidstaker skal melde fra om skader og feil (aml. § 2-3). Arbeidsgiver registrerer personskader (§ 5-1).', 'Yrkesskadeforsikringen gir full erstatning uten hensyn til skyld (yrkesskadeforsikringsloven § 3).'], kilde: 'Arbeidsmiljøloven §§ 2-3 og 5-1. Yrkesskadeforsikringsloven § 3.' },
+      inn: {
+        gjor: 'La elevene koble seg på mens du presenterer kurset og deg selv. Modul 1.1 er felles teori for kran, truck og masseforflytningsmaskiner og avsluttes med prøve i Dugga. La deltakerne si navn og hva slags maskiner de har kjørt eller skal kjøre.',
+        si: ['Leksjon 1 i modul 1.1 er satt av til 1 time.', 'Modul 1.1 har seks leksjoner: sikkerhetsopplæring, lover og forskrifter, arbeidsulykker, ansvar og konsekvenser, ytre miljø, sikkerhet ved bruk av arbeidsutstyr og farlig gods.', 'Mål for timen: vite hvorfor opplæringen kreves, hvilke typer opplæring som finnes, og hva som skal til før du kan kjøre selv.'],
+        spor: ['Hvem har kjørt truck, traktor eller annen maskin før?'],
+        kilde: 'Kvalitetshåndboka pkt. 6.7, leksjon 1. Opplæringsplan modul 1 (august 2023). Lysbilder modul 1.1 leksjon 1.',
+      },
+      gjett: {
+        gjor: 'La alle svare før du viser fordelingen. Bruk svarene som inngang til timen.',
+        si: ['De fleste ulykker skyldes menneskelige feilvurderinger, ikke tekniske feil.', 'Feilvurderinger kommer ofte av stress, rutine og snarveier, eller av at føreren ikke kjenner maskinen godt nok. Det er dette opplæringen skal motvirke.'],
+        spor: ['Hvorfor svarte du det du gjorde?', 'Kan en teknisk feil også skyldes et menneske? (Manglende daglig kontroll og vedlikehold.)'],
+        feil: ['«Ulykker skjer bare med uerfarne.» Erfarne førere tar oftere snarveier fordi det har gått bra før.'],
+        kilde: 'Teoritreneren, fagkort «Ulykker og risiko».',
+      },
+      film: { gjor: filmGjor + 'Be elevene se etter hvorfor opplæringen kreves, og hvem som har nytte av den.', spor: ['Hvem har nytte av opplæringen: du, arbeidsgiveren eller kollegene?'], kilde: FILMKILDE },
+      maal: {
+        gjor: 'Gå raskt gjennom punktene. Poenget er at sikkerhet og effektivitet ikke står mot hverandre.',
+        si: ['Målet med sikkerhetsopplæringen: trygt arbeidsmiljø, færre skader, bedre trivsel, bedre effektivitet og bedre økonomi.', 'Opplæringen retter seg mot brukere og førere av arbeidsutstyret, ikke mot myndighetene.', 'Alle på arbeidsplassen skal vite hvem som står for opplæring og instruksjon, og hva den omfatter.'],
+        spor: ['Hvordan kan sikkerhet gi bedre økonomi for bedriften?'],
+        feil: ['At målet er å få et sertifikat. Beviset er bare dokumentasjonen, målet er å unngå ulykker.'],
+        kilde: 'Lysbilder modul 1.1 leksjon 1. Arbeidsoppgaver leksjon 1 nr. 2 og 3.',
+      },
+      opplaering: {
+        gjor: 'Tegn gjerne tre bokser på tavla: dokumentert, sertifisert og utstyrsspesifikk. La elevene plassere maskiner de kjenner, for eksempel palletruck, motvektstruck og lastebilkran.',
+        si: ['§ 10-1: arbeidsgiver skal risikovurdere hvilket arbeidsutstyr som krever særlig forsiktighet. Det avgjør hva som krever dokumentert opplæring.', '§ 10-2: dokumentert opplæring skal gi kunnskap om oppbygging, betjening, bruksegenskaper, bruksområde, vedlikehold og kontroll. Dokumentasjonen skal være tilgjengelig for verneombudet og vises myndighetene på forlangende.', '§ 10-3 lister utstyret som krever sertifisert opplæring: bro- og traverskraner med fare for skade, tårnkraner, portalkraner, mobilkraner over 2 tm, kraner over 2 tm på lastebil eller henger, truck med permanent førerplass og masseforflytningsmaskiner over 15 kW (20,4 hk).', 'Bare en sertifisert opplæringsvirksomhet kan gi sertifisert opplæring.', '§ 10-4: utstyrsspesifikk opplæring kan gis av leverandøren eller en kompetent person i bedriften. Det skal dokumenteres hvilket utstyr, hvem som ga og hvem som fikk opplæringen, og dokumentasjonen oppbevares i bedriften.'],
+        spor: ['Hvilken opplæring trenger du for en ledestyrt palletruck? (Dokumentert, ikke sertifisert, fordi den ikke har fast førerplass.)'],
+        feil: ['At kompetansebeviset alene gir rett til å kjøre alt i klassen. Utstyrsspesifikk opplæring kommer alltid i tillegg.'],
+        kilde: 'Forskrift om utførelse av arbeid §§ 10-1 til 10-4. Lysbilder modul 1.1 leksjon 1.',
+      },
+      praksis: {
+        gjor: 'Fortell hvordan praksisen er lagt opp på skolen, og hvem som eventuelt blir fadder ute i bedrift.',
+        si: ['Den praktiske delen av sertifisert opplæring kan bare begynne når teorien er gjennomført og teoriprøvene bestått.', 'Praksis følger opplæringsplanene for modul 3 og 4. Modul 3 skjer i regi av opplæringsvirksomheten. Modul 4 kan tas i bedriften som fadderordning.', 'Instruktøren kan delegere mengdetreningen i modul 4 til en fadder. Fadderen utnevnes av bedriftsledelsen i samråd med instruktør og verneombud.', 'Fadderen er veileder, følger instruktørens instrukser og regelverket, og regnes som fører av utstyret under opplæringen.', 'Ved en uønsket hendelse må fadderen kunne gripe inn direkte eller veilede over samband.'],
+        spor: ['Hvorfor er det fadderen, og ikke eleven, som regnes som fører?'],
+        feil: ['At man kan begynne å kjøre mens teorien pågår, «så man lærer det i praksis».'],
+        kilde: 'Opplæringsplan modul 3 og 4. Lysbilder modul 1.1 leksjon 1.',
+      },
+      alder: {
+        gjor: 'La alle svare før du viser fordelingen. Mange tror at nok opplæring holder, uansett alder.',
+        si: ['Arbeid med truck, kraner og masseforflytningsmaskiner er forbudt for arbeidstakere under 18 år (org./ledelse § 12-6).', 'Fra 17 år kan ungdom få praktisk opplæring, så lenge opplæringen følger kravene i kapittel 10 og skjer under tilsyn av en erfaren og kompetent person (§ 12-7).', 'Elever i videregående skole kan få opplæring fra 16 år under skolens kyndige veiledning.', 'Arbeidsgiver kan stille strengere interne krav enn forskriften, men ikke mildere.'],
+        spor: ['Hvem i klassen er under 18? Hva betyr det for praksisen og for sommerjobben?'],
+        feil: ['At risikovurdering eller opplæring alene gjør det lovlig for en 17-åring å jobbe alene med truck.'],
+        kilde: 'Forskrift om organisering, ledelse og medvirkning §§ 12-6 og 12-7. Arbeidsoppgaver leksjon 1 nr. 8.',
+      },
+      oppquiz: {
+        gjor: 'Elevene svarer alene. Gå gjennom svarene og bruk spørsmål 4 til å repetere utstyrsspesifikk opplæring.',
+        si: ['Spørsmål 4: sertifisert opplæring gir ikke automatisk rett til å bruke alt som står på beviset. Utstyrsspesifikk opplæring kommer i tillegg.'],
+        kilde: 'Arbeidsoppgaver leksjon 1 nr. 4–7.',
+      },
+      bevis: {
+        gjor: 'Vis gjerne et kompetansebevis, ditt eget eller et eksempel, og pek på hva som står der.',
+        si: ['Opplæringsvirksomheten skal sørge for dokumentasjon til den som er opplært.', 'Kompetansebeviset kan bare utstedes av opplæringsvirksomheten eller et bevisregister den har gitt fullmakt. Det finnes flere slike registre i Norge.', 'Beviset skal ha navn og fødselsdato, bilde, hvilke klasser og hvilket utstyr opplæringen gjelder, utstedelsesdato og utsteder (adm. ordninger § 8-2).', 'Beviset trenger ikke fornyes. Mister du det, henvender du deg til opplæringsvirksomheten eller registeret som utstedte det, ikke politiet eller Arbeidstilsynet.', 'EØS-borgere søker Arbeidstilsynet om å bruke utstyr som krever sertifisert opplæring. Det utenlandske beviset gjelder i Norge bare sammen med vedtaket fra Arbeidstilsynet, og begge må vises sammen.', 'Ved ulykker, skader og forsikringsoppgjør er dokumentasjonen av opplæringen svært viktig.'],
+        spor: ['Hvorfor er det lurt å ta vare på dokumentasjonen fra utstyrsspesifikk opplæring også?'],
+        feil: ['At kompetansebeviset må fornyes hvert femte år, som førerkortet.', 'At et utenlandsk bevis gjelder direkte i Norge.'],
+        kilde: 'Forskrift om administrative ordninger kap. 8. Lysbilder modul 1.1 leksjon 1. Arbeidsoppgaver leksjon 1 nr. 6.',
+      },
+      holdning: {
+        gjor: 'Bruk et konkret eksempel, gjerne fra egen erfaring, på en snarvei som nesten gikk galt.',
+        si: ['Ingen regler eller straff hjelper hvis holdningen til sikkerhetsarbeidet er dårlig.', 'Sikkerhetstankegangen må bli en del av rutinene i arbeidet.', 'Observasjon betyr å ha kontroll på omgivelsene, og å undersøke det du ser eller hører som virker utrygt.'],
+        spor: ['Hva gjør du hvis en kollega tar en farlig snarvei?', 'Hvorfor tar folk snarveier?'],
+        feil: ['At sikkerhet bare er arbeidsgivers ansvar.'],
+        kilde: 'Kvalitetshåndboka pkt. 6.7: adferd og holdninger til sikkerhet. Lysbilder modul 1.1 leksjon 1.',
+      },
+      rapport: {
+        si: ['Arbeidstaker skal melde fra om skader, feil og mangler (aml. § 2-3). Arbeidsgiver registrerer personskader (§ 5-1).', 'Nestenuhell skal også meldes. De viser hvor neste ulykke kan skje.', 'Yrkesskadeforsikringen gir erstatning uten hensyn til skyld (yrkesskadeforsikringsloven § 3).', 'Mangler dokumentasjonen av opplæringen, kan det få følger for både arbeidsgiver og forsikringsoppgjøret.'],
+        spor: ['Hvorfor lar folk være å melde nestenuhell?'],
+        feil: ['«Ingen ble skadet, så det er ikke nødvendig å melde fra.»'],
+        kilde: 'Arbeidsmiljøloven §§ 2-3 og 5-1. Yrkesskadeforsikringsloven § 3.',
+      },
       exit: { gjor: 'Elevene svarer alene. Ta opp det flest bommer på.' },
-      slutt: { gjor: 'Neste leksjon er lover og forskrifter.' },
+      slutt: { gjor: 'Neste leksjon er lover og forskrifter. Del ut eller vis arbeidsoppgavene til leksjon 1 hvis det er tid.' },
     },
     'm11-2': {
       inn: { si: ['Leksjon 2 i modul 1.1 er satt av til 1 time. Det er en kort innføring, ikke en gjennomgang av hver paragraf.'], kilde: 'Kvalitetshåndboka pkt. 6.7, leksjon 2.' },
@@ -2145,7 +2224,7 @@ svg text { font-family: var(--body); }
     if (st.type === 'velkommen') {
       const url = location.origin + location.pathname + '#elev';
       h += ART
-        ? `<div><p class="ingress">Åpne Kursstien på telefonen, velg Elev og skriv inn koden</p><div class="bigcode">${esc(T.kode)}</div></div>`
+        ? `<div><p class="ingress">Åpne Truck kurs på telefonen, velg Elev og skriv inn koden</p><div class="bigcode">${esc(T.kode)}</div></div>`
         : `<div class="join"><div class="qr" id="tv-qr"></div><div><p class="ingress">Gå til</p><p class="url">${esc(url)}</p><p class="ingress" style="margin-top:16px">og skriv inn koden</p><div class="bigcode">${esc(T.kode)}</div></div></div>`;
       h += `<h3>Med i rommet</h3><div class="navn" id="tv-navn"></div>`;
       el.innerHTML = h;
@@ -2171,6 +2250,7 @@ svg text { font-family: var(--body); }
       if (st.spm && typeof st.spm === 'string') h += `<p class="spm-stor">${esc(st.spm)}</p>`;
       if (st.ingress) h += `<p class="ingress">${esc(st.ingress)}</p>`;
       if (st.type === 'trykk') h += `<div class="tv-grid"><div class="figbox" id="tv-trykkfig"></div><div id="tv-svar"></div></div>`;
+      else if (st.bilde) h += `<div class="tv-grid"><div>${figBilde(st.bilde)}</div><div id="tv-svar"></div></div>`;
       else if (st.fig) h += `<div class="tv-grid"><div>${figStatisk(st.fig)}</div><div id="tv-svar"></div></div>`;
       else h += `<div id="tv-svar"></div>`;
       el.innerHTML = h;
@@ -2201,8 +2281,11 @@ svg text { font-family: var(--body); }
       f === 'pall' ? box(figPall()) : f === 'symboler' ? box(figSymboler()) : f === 'rampe' ? box(figRampe()) : f === 'kontroller' ? figKontroller() :
       f === 'komponenter' ? box(figKomponenter()) : f === 'prinsipp' ? box(figPrinsipp()) : f === 'klasser' ? figKlasser() : f === 'hydraulikk' ? figHydraulikk() : '';
   }
+  // Bilde eller animasjon fra mappen grafikk/. GIF-ene er lagret uten gjentakelse, så de spilles én gang.
+  const figBilde = b => `<div class="figbox"><img class="bilde" src="${esc(b.src)}" alt="${esc(b.alt || '')}" width="640" height="360"></div>`;
   function figTavle(st, pre = 'tv') {
     if (st.film) return filmKort(st.film);
+    if (st.bilde) return figBilde(st.bilde);
     if (st.fig === 'vippe') {
       return `<div class="figbox"><div id="${pre}-vippe"></div><div class="ctl"><label for="${pre}-sl-m">Last</label><input type="range" id="${pre}-sl-m" min="0" max="4000" step="100" value="${T.fig.m}"><output id="${pre}-o-m"></output><label for="${pre}-sl-d">TPA</label><input type="range" id="${pre}-sl-d" min="400" max="1200" step="50" value="${T.fig.tpa}"><output id="${pre}-o-d"></output></div><p class="status" id="${pre}-vstatus"></p></div>`;
     }
@@ -2483,6 +2566,7 @@ svg text { font-family: var(--body); }
       if (E.live && st.type !== 'slutt' && !st.paTelefon) h += `<div class="vent"><div class="ikon">👀</div><p>Følg med på tavla.</p></div>`;
       if (st.punkter && (!E.live || st.type === 'slutt' || st.paTelefon)) h += `<div class="les"><ul>${st.punkter.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>`;
       if (!E.live && st.fig && st.fig !== 'sim') h += figElevLes(st.fig);
+      if (!E.live && st.bilde) h += figBilde(st.bilde);
       if (!E.live && st.fig === 'sim') h += `<p><a href="${SIM_URL}" target="_blank" rel="noopener">Åpne simulatoren</a> og prøv selv.</p>`;
       if (st.type === 'velkommen') h += `<p class="muted">${E.live ? 'Når læreren går videre, kommer oppgavene her.' : 'Gå gjennom leksjonen i ditt eget tempo.'}</p>`;
     } else {
@@ -2506,6 +2590,7 @@ svg text { font-family: var(--body); }
     if (typeof st.spm === 'string') h += `<p>${esc(st.spm)}</p>`;
     if (st.ingress) h += `<p class="figbox">${esc(st.ingress)}</p>`;
     if (st.fig && st.type !== 'trykk') h += figElevLes(st.fig);
+    if (st.bilde) h += figBilde(st.bilde);
     if (st.type === 'valg') {
       h += `<div class="opts">${st.valg.map((t, i) => {
         let k = '';
