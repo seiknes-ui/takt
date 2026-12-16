@@ -102,6 +102,7 @@ svg text { font-family: var(--body); }
 .tv-foot .prog i.akt { outline: 1px solid var(--a1); outline-offset: 1px; }
 .fig { width: 100%; height: auto; display: block; }
 .figbox { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px; }
+.figbox img.bilde { display: block; width: 100%; height: auto; border-radius: 4px; }
 .ctl { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 12px; align-items: center; margin-top: 10px; font-size: 15px; }
 .ctl input[type=range] { width: 100%; padding: 0; accent-color: var(--accent); }
 .ctl output { font-family: var(--mono); min-width: 7ch; text-align: right; }
@@ -843,6 +844,7 @@ svg text { font-family: var(--body); }
           { s: 'Når kan den praktiske opplæringen begynne?', v: ['Med en gang, samtidig med teorien', 'Når teorien er gjennomført og teoriprøvene bestått', 'Når arbeidsgiver mener du er klar'], r: 1 },
         ] },
       { id: 'bevis', type: 'tavle', min: 4, tittel: 'Kompetansebeviset',
+        bilde: { src: 'grafikk/kompetansebeviset.gif', alt: 'Tegnet truckfører i refleksjakke holder fram et kompetansebevis med klasser og symboler for maskiner.' },
         punkter: ['Utstedes av opplæringsvirksomheten eller et bevisregister den har gitt fullmakt.', 'Viser hvilke klasser og hvilket utstyr du har opplæring på.', 'Gjelder livet ut og trenger ikke fornyes.', 'Mister du det, får du nytt fra den som utstedte det.', 'Har du bevis fra et annet EØS-land, må du ha vedtak fra Arbeidstilsynet i tillegg. Vedtaket viser hva du kan kjøre i Norge.'] },
       { id: 'holdning', type: 'tavle', min: 4, tittel: 'Holdninger til sikkerhet',
         punkter: ['Ingen regler hjelper hvis holdningen er dårlig.', 'Ta deg tid. Stress og snarveier er en vanlig årsak til ulykker.', 'Følg reglene også når ingen ser deg.', 'Følg med på det som skjer rundt deg, og undersøk det som virker utrygt.', 'Si fra når noe er farlig, også til kolleger.'] },
@@ -2273,8 +2275,11 @@ svg text { font-family: var(--body); }
       f === 'pall' ? box(figPall()) : f === 'symboler' ? box(figSymboler()) : f === 'rampe' ? box(figRampe()) : f === 'kontroller' ? figKontroller() :
       f === 'komponenter' ? box(figKomponenter()) : f === 'prinsipp' ? box(figPrinsipp()) : f === 'klasser' ? figKlasser() : f === 'hydraulikk' ? figHydraulikk() : '';
   }
+  // Bilde eller animasjon fra mappen grafikk/. GIF-ene er lagret uten gjentakelse, så de spilles én gang.
+  const figBilde = b => `<div class="figbox"><img class="bilde" src="${esc(b.src)}" alt="${esc(b.alt || '')}" width="640" height="360"></div>`;
   function figTavle(st, pre = 'tv') {
     if (st.film) return filmKort(st.film);
+    if (st.bilde) return figBilde(st.bilde);
     if (st.fig === 'vippe') {
       return `<div class="figbox"><div id="${pre}-vippe"></div><div class="ctl"><label for="${pre}-sl-m">Last</label><input type="range" id="${pre}-sl-m" min="0" max="4000" step="100" value="${T.fig.m}"><output id="${pre}-o-m"></output><label for="${pre}-sl-d">TPA</label><input type="range" id="${pre}-sl-d" min="400" max="1200" step="50" value="${T.fig.tpa}"><output id="${pre}-o-d"></output></div><p class="status" id="${pre}-vstatus"></p></div>`;
     }
@@ -2555,6 +2560,7 @@ svg text { font-family: var(--body); }
       if (E.live && st.type !== 'slutt' && !st.paTelefon) h += `<div class="vent"><div class="ikon">👀</div><p>Følg med på tavla.</p></div>`;
       if (st.punkter && (!E.live || st.type === 'slutt' || st.paTelefon)) h += `<div class="les"><ul>${st.punkter.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>`;
       if (!E.live && st.fig && st.fig !== 'sim') h += figElevLes(st.fig);
+      if (!E.live && st.bilde) h += figBilde(st.bilde);
       if (!E.live && st.fig === 'sim') h += `<p><a href="${SIM_URL}" target="_blank" rel="noopener">Åpne simulatoren</a> og prøv selv.</p>`;
       if (st.type === 'velkommen') h += `<p class="muted">${E.live ? 'Når læreren går videre, kommer oppgavene her.' : 'Gå gjennom leksjonen i ditt eget tempo.'}</p>`;
     } else {
