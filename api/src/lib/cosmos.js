@@ -24,7 +24,7 @@ async function init() {
     opprett('rapporter', '/laererId', { defaultTtl: 183 * 24 * 3600 }),
     // Anonyme hendelser fra simuleringsverktøyene (kvalitetsdelen). Slettes automatisk etter 400 dager.
     opprett('kvalitet', '/v', { defaultTtl: 400 * 24 * 3600 }),
-    // Lærerstoff til Kursstien (eksamensnotater). Bare for innlogget lærer.
+    // Lærerstoff til Truck kurs (eksamensnotater). Bare for innlogget lærer.
     opprett('kurs', '/laererId'),
     // Anonyme kurstilbakemeldinger (fjes og kommentar). Slettes automatisk etter 400 dager.
     opprett('tilbakemelding', '/kurs', { defaultTtl: 400 * 24 * 3600 }),

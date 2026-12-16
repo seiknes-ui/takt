@@ -1,10 +1,10 @@
-<title>Kursstien</title>
+<title>Truck kurs</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;600;700&display=swap">
 <style>
-/* Kursstien: læreren styrer leksjonen fra tavla, elevene svarer på telefonen. Samme verkstedstil som Taktlinja. */
+/* Truck kurs: læreren styrer leksjonen fra tavla, elevene svarer på telefonen. Samme verkstedstil som Taktlinja. */
 :root {
   --bg: #E8EBE7; --surface: #F7F8F5; --ink: #1B201E; --muted: #5A6560; --line: #C6CDC8;
   --accent: #F2B300; --on-accent: #1B201E; --ok: #2B9A58; --warn: #D89A00; --bad: #D0392A;
@@ -193,7 +193,7 @@ svg text { font-family: var(--body); }
 <section id="v-start">
   <div class="top">
     <div>
-      <h1>Kurs<span>stien</span></h1>
+      <h1>Truck <span>kurs</span></h1>
       <p class="lead" style="margin:8px 0 0">Truckførerkurset leksjon for leksjon etter Arbeidstilsynets opplæringsplaner. Læreren viser på tavla, elevene svarer på telefonen.</p>
     </div>
   </div>
@@ -1366,7 +1366,7 @@ svg text { font-family: var(--body); }
         gjor: 'Elevene svarer alene. Vis resultatet og ta opp det flest bommer på før dere avslutter.',
       },
       slutt: {
-        gjor: 'Bruk resultatet fra exit ticket til å repetere det som var vanskeligst. Minn om at elevene kan øve på egen hånd i Kursstien og i teoritreneren.',
+        gjor: 'Bruk resultatet fra exit ticket til å repetere det som var vanskeligst. Minn om at elevene kan øve på egen hånd i Truck kurs og i teoritreneren.',
       },
     },
     'm22-7': {
@@ -2217,7 +2217,7 @@ svg text { font-family: var(--body); }
     if (st.type === 'velkommen') {
       const url = location.origin + location.pathname + '#elev';
       h += ART
-        ? `<div><p class="ingress">Åpne Kursstien på telefonen, velg Elev og skriv inn koden</p><div class="bigcode">${esc(T.kode)}</div></div>`
+        ? `<div><p class="ingress">Åpne Truck kurs på telefonen, velg Elev og skriv inn koden</p><div class="bigcode">${esc(T.kode)}</div></div>`
         : `<div class="join"><div class="qr" id="tv-qr"></div><div><p class="ingress">Gå til</p><p class="url">${esc(url)}</p><p class="ingress" style="margin-top:16px">og skriv inn koden</p><div class="bigcode">${esc(T.kode)}</div></div></div>`;
       h += `<h3>Med i rommet</h3><div class="navn" id="tv-navn"></div>`;
       el.innerHTML = h;

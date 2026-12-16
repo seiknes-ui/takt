@@ -3,7 +3,7 @@ const { laererFra } = require('../lib/auth');
 const { containers } = require('../lib/cosmos');
 const { json, feil, lesJson, vakt } = require('../lib/http');
 
-// Eksamensnotater til Kursstien: spørsmål fra den avsluttende teoriprøven med fasit, koblet til steg i leksjonene.
+// Eksamensnotater til Truck kurs: spørsmål fra den avsluttende teoriprøven med fasit, koblet til steg i leksjonene.
 // Prøvene er beskyttet (MA-system) og fasiten skal ikke nå elevene, så alt her krever lærertoken.
 // Notatene er felles for alle lærere på skolen, ett dokument per modul.
 const MODULER = ['1.1', '2.2'];

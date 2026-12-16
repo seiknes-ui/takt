@@ -79,7 +79,7 @@ const SEKSJONER = [
     tittel: 'Klassespill og tavle',
     kort: [
       {
-        merke: 'KS', tittel: 'Kursstien', for: 'Truckførerkurset på tavla',
+        merke: 'TK', tittel: 'Truck kurs', for: 'Truckførerkurset på tavla',
         tekst: 'Velg leksjon og vis den på tavla. Elevene svarer på telefonen. Lærernotater med fasit og prøvespørsmål vises på tavla eller på din egen telefon.',
         login: TAKT_KODE,
         lenker: [{ tekst: 'Åpne', url: 'kurs.html', hoved: true }],
